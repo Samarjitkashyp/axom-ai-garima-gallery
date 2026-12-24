@@ -366,91 +366,102 @@ class Axom_Garima_Admin {
 					</div>
 
 					<!-- Full-Width Layout & Display -->
-					<div class="axom-garima-card">
-						<h2><?php esc_html_e( 'Layout & Display', 'axom-ai-garima-gallery' ); ?></h2>
+					<div class="axom-garima-card axom-display-card">
+						<div class="axom-card-head">
+							<h2><?php esc_html_e( 'Layout & Display', 'axom-ai-garima-gallery' ); ?></h2>
+							<span class="axom-subtitle"><?php esc_html_e( 'Choose how your gallery looks on desktop, tablet, and mobile.', 'axom-ai-garima-gallery' ); ?></span>
+						</div>
 
-						<div class="axom-display-grid">
-							<div class="axom-display-col">
-								<div class="axom-sidebar-field">
-									<label><?php esc_html_e( 'Layout Style', 'axom-ai-garima-gallery' ); ?></label>
-									<input type="hidden" id="axom-layout" name="layout" value="<?php echo esc_attr( $layout ); ?>" />
-									<div class="axom-layout-picker">
-										<button type="button" class="axom-layout-opt <?php echo ( 'grid' === $layout ) ? 'is-active' : ''; ?>" data-layout="grid">
-											<span class="dashicons dashicons-grid-view"></span>
-											<span><?php esc_html_e( 'Grid', 'axom-ai-garima-gallery' ); ?></span>
-										</button>
-										<button type="button" class="axom-layout-opt <?php echo ( 'masonry' === $layout ) ? 'is-active' : ''; ?>" data-layout="masonry">
-											<span class="dashicons dashicons-screenoptions"></span>
-											<span><?php esc_html_e( 'Masonry', 'axom-ai-garima-gallery' ); ?></span>
-										</button>
-										<button type="button" class="axom-layout-opt <?php echo ( 'slider' === $layout ) ? 'is-active' : ''; ?>" data-layout="slider">
-											<span class="dashicons dashicons-slides"></span>
-											<span><?php esc_html_e( 'Slider', 'axom-ai-garima-gallery' ); ?></span>
-										</button>
+						<!-- Row 1: Layout Style -->
+						<div class="axom-display-section">
+							<label class="axom-field-label"><?php esc_html_e( 'Layout Style', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="hidden" id="axom-layout" name="layout" value="<?php echo esc_attr( $layout ); ?>" />
+							<div class="axom-layout-picker axom-layout-picker-wide">
+								<button type="button" class="axom-layout-opt <?php echo ( 'grid' === $layout ) ? 'is-active' : ''; ?>" data-layout="grid">
+									<span class="dashicons dashicons-grid-view"></span>
+									<div>
+										<strong><?php esc_html_e( 'Grid', 'axom-ai-garima-gallery' ); ?></strong>
+										<small><?php esc_html_e( 'Uniform rows & columns', 'axom-ai-garima-gallery' ); ?></small>
 									</div>
-								</div>
+								</button>
+								<button type="button" class="axom-layout-opt <?php echo ( 'masonry' === $layout ) ? 'is-active' : ''; ?>" data-layout="masonry">
+									<span class="dashicons dashicons-screenoptions"></span>
+									<div>
+										<strong><?php esc_html_e( 'Masonry', 'axom-ai-garima-gallery' ); ?></strong>
+										<small><?php esc_html_e( 'Natural aspect ratio', 'axom-ai-garima-gallery' ); ?></small>
+									</div>
+								</button>
+								<button type="button" class="axom-layout-opt <?php echo ( 'slider' === $layout ) ? 'is-active' : ''; ?>" data-layout="slider">
+									<span class="dashicons dashicons-slides"></span>
+									<div>
+										<strong><?php esc_html_e( 'Slider', 'axom-ai-garima-gallery' ); ?></strong>
+										<small><?php esc_html_e( 'Horizontal carousel', 'axom-ai-garima-gallery' ); ?></small>
+									</div>
+								</button>
+							</div>
+						</div>
 
-								<div class="axom-sidebar-row">
-									<div class="axom-sidebar-field">
-										<label for="axom-col-desktop"><?php esc_html_e( 'Desktop Cols', 'axom-ai-garima-gallery' ); ?></label>
-										<input type="number" id="axom-col-desktop" name="columns_desktop" min="1" max="6" value="<?php echo esc_attr( $columns_desktop ); ?>" class="axom-input" />
-									</div>
-									<div class="axom-sidebar-field">
-										<label for="axom-col-tablet"><?php esc_html_e( 'Tablet Cols', 'axom-ai-garima-gallery' ); ?></label>
-										<input type="number" id="axom-col-tablet" name="columns_tablet" min="1" max="4" value="<?php echo esc_attr( $columns_tablet ); ?>" class="axom-input" />
-									</div>
-									<div class="axom-sidebar-field">
-										<label for="axom-col-mobile"><?php esc_html_e( 'Mobile Cols', 'axom-ai-garima-gallery' ); ?></label>
-										<input type="number" id="axom-col-mobile" name="columns_mobile" min="1" max="2" value="<?php echo esc_attr( $columns_mobile ); ?>" class="axom-input" />
-									</div>
+						<!-- Row 2: Symmetrical Controls Row -->
+						<div class="axom-display-section axom-controls-row">
+							<div class="axom-sidebar-field">
+								<label for="axom-col-desktop"><?php esc_html_e( 'Desktop Cols', 'axom-ai-garima-gallery' ); ?></label>
+								<input type="number" id="axom-col-desktop" name="columns_desktop" min="1" max="6" value="<?php echo esc_attr( $columns_desktop ); ?>" class="axom-input" />
+							</div>
+							<div class="axom-sidebar-field">
+								<label for="axom-col-tablet"><?php esc_html_e( 'Tablet Cols', 'axom-ai-garima-gallery' ); ?></label>
+								<input type="number" id="axom-col-tablet" name="columns_tablet" min="1" max="4" value="<?php echo esc_attr( $columns_tablet ); ?>" class="axom-input" />
+							</div>
+							<div class="axom-sidebar-field">
+								<label for="axom-col-mobile"><?php esc_html_e( 'Mobile Cols', 'axom-ai-garima-gallery' ); ?></label>
+								<input type="number" id="axom-col-mobile" name="columns_mobile" min="1" max="2" value="<?php echo esc_attr( $columns_mobile ); ?>" class="axom-input" />
+							</div>
+							<div class="axom-sidebar-field">
+								<label for="axom-gap"><?php esc_html_e( 'Gap (px)', 'axom-ai-garima-gallery' ); ?></label>
+								<input type="number" id="axom-gap" name="gap" min="0" max="60" value="<?php echo esc_attr( $gap ); ?>" class="axom-input" />
+							</div>
+							<div class="axom-sidebar-field">
+								<label for="axom-image-size"><?php esc_html_e( 'Image Size', 'axom-ai-garima-gallery' ); ?></label>
+								<select id="axom-image-size" name="image_size" class="axom-input">
+									<?php foreach ( array_unique( $image_sizes ) as $size ) : ?>
+										<option value="<?php echo esc_attr( $size ); ?>" <?php selected( $image_size, $size ); ?>>
+											<?php echo esc_html( ucwords( str_replace( array( '-', '_' ), ' ', $size ) ) ); ?>
+										</option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+							<div class="axom-sidebar-field">
+								<label for="axom-hover-effect"><?php esc_html_e( 'Hover Effect', 'axom-ai-garima-gallery' ); ?></label>
+								<select id="axom-hover-effect" name="hover_effect" class="axom-input">
+									<option value="zoom" <?php selected( $hover_effect, 'zoom' ); ?>><?php esc_html_e( 'Smooth Zoom', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="lift" <?php selected( $hover_effect, 'lift' ); ?>><?php esc_html_e( 'Card Lift', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="fade" <?php selected( $hover_effect, 'fade' ); ?>><?php esc_html_e( 'Soft Fade', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="none" <?php selected( $hover_effect, 'none' ); ?>><?php esc_html_e( 'None', 'axom-ai-garima-gallery' ); ?></option>
+								</select>
+							</div>
+						</div>
+
+						<!-- Row 3: Feature Toggles -->
+						<div class="axom-toggles-grid">
+							<div class="axom-toggle-box">
+								<div>
+									<span class="axom-toggle-label"><?php esc_html_e( 'Enable Lightbox', 'axom-ai-garima-gallery' ); ?></span>
+									<small class="axom-toggle-desc"><?php esc_html_e( 'Open full-size image popup on click', 'axom-ai-garima-gallery' ); ?></small>
 								</div>
+								<label class="axom-switch">
+									<input type="checkbox" name="enable_lightbox" value="1" <?php checked( $enable_lightbox, 1 ); ?> />
+									<span class="axom-slider-pill"></span>
+								</label>
 							</div>
 
-							<div class="axom-display-col">
-								<div class="axom-sidebar-row">
-									<div class="axom-sidebar-field">
-										<label for="axom-gap"><?php esc_html_e( 'Gap (px)', 'axom-ai-garima-gallery' ); ?></label>
-										<input type="number" id="axom-gap" name="gap" min="0" max="60" value="<?php echo esc_attr( $gap ); ?>" class="axom-input" />
-									</div>
-									<div class="axom-sidebar-field">
-										<label for="axom-image-size"><?php esc_html_e( 'Image Size', 'axom-ai-garima-gallery' ); ?></label>
-										<select id="axom-image-size" name="image_size" class="axom-input">
-											<?php foreach ( array_unique( $image_sizes ) as $size ) : ?>
-												<option value="<?php echo esc_attr( $size ); ?>" <?php selected( $image_size, $size ); ?>>
-													<?php echo esc_html( ucwords( str_replace( array( '-', '_' ), ' ', $size ) ) ); ?>
-												</option>
-											<?php endforeach; ?>
-										</select>
-									</div>
+							<div class="axom-toggle-box">
+								<div>
+									<span class="axom-toggle-label"><?php esc_html_e( 'Show Captions', 'axom-ai-garima-gallery' ); ?></span>
+									<small class="axom-toggle-desc"><?php esc_html_e( 'Display image title & caption below photo', 'axom-ai-garima-gallery' ); ?></small>
 								</div>
-
-								<div class="axom-sidebar-field">
-									<label for="axom-hover-effect"><?php esc_html_e( 'Hover Effect', 'axom-ai-garima-gallery' ); ?></label>
-									<select id="axom-hover-effect" name="hover_effect" class="axom-input">
-										<option value="zoom" <?php selected( $hover_effect, 'zoom' ); ?>><?php esc_html_e( 'Smooth Zoom', 'axom-ai-garima-gallery' ); ?></option>
-										<option value="lift" <?php selected( $hover_effect, 'lift' ); ?>><?php esc_html_e( 'Card Lift', 'axom-ai-garima-gallery' ); ?></option>
-										<option value="fade" <?php selected( $hover_effect, 'fade' ); ?>><?php esc_html_e( 'Soft Fade', 'axom-ai-garima-gallery' ); ?></option>
-										<option value="none" <?php selected( $hover_effect, 'none' ); ?>><?php esc_html_e( 'None', 'axom-ai-garima-gallery' ); ?></option>
-									</select>
-								</div>
-
-								<div class="axom-toggles-grid">
-									<div class="axom-toggle-row">
-										<span class="axom-toggle-label"><?php esc_html_e( 'Enable Lightbox', 'axom-ai-garima-gallery' ); ?></span>
-										<label class="axom-switch">
-											<input type="checkbox" name="enable_lightbox" value="1" <?php checked( $enable_lightbox, 1 ); ?> />
-											<span class="axom-slider-pill"></span>
-										</label>
-									</div>
-
-									<div class="axom-toggle-row">
-										<span class="axom-toggle-label"><?php esc_html_e( 'Show Captions', 'axom-ai-garima-gallery' ); ?></span>
-										<label class="axom-switch">
-											<input type="checkbox" name="show_caption" value="1" <?php checked( $show_caption, 1 ); ?> />
-											<span class="axom-slider-pill"></span>
-										</label>
-									</div>
-								</div>
+								<label class="axom-switch">
+									<input type="checkbox" name="show_caption" value="1" <?php checked( $show_caption, 1 ); ?> />
+									<span class="axom-slider-pill"></span>
+								</label>
 							</div>
 						</div>
 					</div>
