@@ -2130,7 +2130,7 @@ select.axom-input option {
 	flex-shrink: 0;
 }
 
-.axom-modal-close {
+.axom-modal-header .axom-modal-close {
 	width: 32px;
 	height: 32px;
 	border-radius: 999px;
@@ -2139,12 +2139,25 @@ select.axom-input option {
 	justify-content: center;
 	font-size: 20px;
 	color: #64748b;
+	background: transparent;
+	border: none;
+	cursor: pointer;
 	transition: background 0.15s ease, color 0.15s ease;
 }
 
-.axom-modal-close:hover {
+.axom-modal-header .axom-modal-close:hover {
 	background: #f1f5f9;
 	color: #0f172a;
+}
+
+.axom-modal-footer .button {
+	height: 36px;
+	line-height: 34px;
+	padding: 0 16px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	width: auto;
 }
 
 .axom-modal-body {
