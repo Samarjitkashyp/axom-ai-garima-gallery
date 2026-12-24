@@ -38,10 +38,24 @@
 		// Sortable drag & drop.
 		if ($.fn.sortable && $('#axom-items-container').length) {
 			$('#axom-items-container').sortable({
-				items: '.axom-item-card',
+				items: '> .axom-item-card',
 				placeholder: 'axom-item-placeholder',
 				tolerance: 'pointer',
-				opacity: 0.85
+				cursor: 'grabbing',
+				helper: 'clone',
+				forcePlaceholderSize: true,
+				cancel: '.axom-item-overlay, button',
+				opacity: 0.9,
+				start: function (e, ui) {
+					ui.placeholder.css({
+						width: ui.item.outerWidth(),
+						height: ui.item.outerHeight()
+					});
+					ui.helper.css({
+						width: ui.item.outerWidth(),
+						height: ui.item.outerHeight()
+					});
+				}
 			});
 		}
 

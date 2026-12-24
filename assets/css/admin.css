@@ -2169,3 +2169,24 @@ select.axom-input option {
 	background: #f8fafc;
 	border-top: 1px solid #f1f5f9;
 }
+
+
+/* Butter-smooth Flex Wrap for jQuery UI Sortable */
+#axom-items-container.axom-items-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+}
+
+#axom-items-container .axom-item-card,
+#axom-items-container .axom-item-placeholder {
+	width: 156px;
+	height: 156px;
+	flex: 0 0 auto;
+	aspect-ratio: auto;
+	cursor: grab;
+}
+
+#axom-items-container .axom-item-card:active {
+	cursor: grabbing;
+}

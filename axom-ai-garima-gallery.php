@@ -3,7 +3,7 @@
  * Plugin Name: Axom AI Garima Gallery
  * Plugin URI:  https://axomai.com/garima-gallery
  * Description: Professional responsive image gallery plugin with Grid, Masonry & Slider layouts, built-in Lightbox, custom database tables, Classic Editor & Gutenberg block support, and dedicated settings.
- * Version:     1.1.2
+ * Version:     1.1.3
  * Author:      Axom AI
  * Text Domain: axom-ai-garima-gallery
  * Domain Path: /languages
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AXOM_GARIMA_VERSION', '1.1.2' );
+define( 'AXOM_GARIMA_VERSION', '1.1.3' );
 define( 'AXOM_GARIMA_DB_VERSION', '1.0.0' );
 define( 'AXOM_GARIMA_FILE', __FILE__ );
 define( 'AXOM_GARIMA_DIR', plugin_dir_path( __FILE__ ) );
