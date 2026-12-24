@@ -92,7 +92,7 @@ class Axom_Garima_Shortcode {
 		$layout      = esc_attr( $gallery->layout );
 		$effect      = esc_attr( $gallery->hover_effect );
 		$is_lightbox = ! empty( $gallery->enable_lightbox );
-		$show_cap    = ! empty( $gallery->show_caption ) && ( 'slider' !== $gallery->layout );
+		$show_cap    = ! empty( $gallery->show_caption ) && ( 'grid' === $gallery->layout );
 
 		$extra_settings = ! empty( $gallery->settings ) ? json_decode( $gallery->settings, true ) : array();
 		if ( ! is_array( $extra_settings ) ) {
