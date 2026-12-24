@@ -143,10 +143,18 @@
 	aspect-ratio: 4 / 3;
 }
 
+.axom-layout-slider .axom-garima-item {
+	height: var(--axom-slider-height, 400px) !important;
+}
+
+.axom-layout-slider .axom-garima-link {
+	height: 100%;
+}
+
 .axom-layout-slider .axom-garima-item img {
-	height: var(--axom-slider-height, 400px);
-	width: 100%;
-	object-fit: cover;
+	height: var(--axom-slider-height, 400px) !important;
+	width: 100% !important;
+	object-fit: cover !important;
 }
 
 /* Hover Effects */
