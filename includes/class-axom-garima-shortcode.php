@@ -98,13 +98,17 @@ class Axom_Garima_Shortcode {
 		if ( ! is_array( $extra_settings ) ) {
 			$extra_settings = array();
 		}
-		$slider_width  = ! empty( $extra_settings['slider_width'] ) ? trim( $extra_settings['slider_width'] ) : '100%';
-		$slider_height = ! empty( $extra_settings['slider_height'] ) ? trim( $extra_settings['slider_height'] ) : '420px';
+		$slider_width = ! empty( $extra_settings['slider_width'] ) ? trim( $extra_settings['slider_width'] ) : '100%';
 		if ( is_numeric( $slider_width ) ) {
 			$slider_width .= 'px';
 		}
-		if ( is_numeric( $slider_height ) ) {
-			$slider_height .= 'px';
+
+		$slider_height_mode = ( isset( $extra_settings['slider_height_mode'] ) && 'custom' === $extra_settings['slider_height_mode'] ) ? 'custom' : 'default';
+		if ( 'custom' === $slider_height_mode && ! empty( $extra_settings['slider_height'] ) ) {
+			$h_num         = min( 600, max( 200, absint( $extra_settings['slider_height'] ) ) );
+			$slider_height = $h_num . 'px';
+		} else {
+			$slider_height = '400px';
 		}
 
 		$inline_vars = sprintf(

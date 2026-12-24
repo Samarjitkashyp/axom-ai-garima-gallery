@@ -206,15 +206,23 @@ class Axom_Garima_DB {
 		$allowed_effects = array( 'none', 'zoom', 'fade', 'lift' );
 
 		$extra_settings = array(
-			'slider_width'  => '100%',
-			'slider_height' => '420px',
+			'slider_width'       => '100%',
+			'slider_height_mode' => 'default',
+			'slider_height'      => '400px',
 		);
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
 			if ( ! empty( $data['settings']['slider_width'] ) ) {
 				$extra_settings['slider_width'] = sanitize_text_field( $data['settings']['slider_width'] );
 			}
-			if ( ! empty( $data['settings']['slider_height'] ) ) {
-				$extra_settings['slider_height'] = sanitize_text_field( $data['settings']['slider_height'] );
+			$h_mode = ( isset( $data['settings']['slider_height_mode'] ) && 'custom' === $data['settings']['slider_height_mode'] ) ? 'custom' : 'default';
+			$extra_settings['slider_height_mode'] = $h_mode;
+
+			if ( 'custom' === $h_mode && isset( $data['settings']['slider_height'] ) ) {
+				$h_num = absint( $data['settings']['slider_height'] );
+				$h_num = min( 600, max( 200, $h_num ) );
+				$extra_settings['slider_height'] = $h_num . 'px';
+			} else {
+				$extra_settings['slider_height'] = '400px';
 			}
 		}
 

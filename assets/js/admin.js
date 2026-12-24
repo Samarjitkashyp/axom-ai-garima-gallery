@@ -167,6 +167,11 @@
 				});
 			});
 
+			var hMode = $('#axom-slider-height-mode').val() || 'default';
+			var hVal = parseInt($('#axom-slider-height').val(), 10);
+			if (isNaN(hVal)) hVal = 400;
+			hVal = Math.min(600, Math.max(200, hVal));
+
 			var galleryData = {
 				id: $('#axom-gallery-id').val(),
 				title: $('#axom-gallery-title').val(),
@@ -181,7 +186,8 @@
 				show_caption: $('input[name="show_caption"]').is(':checked') ? 1 : 0,
 				settings: {
 					slider_width: $('#axom-slider-width').val() || '100%',
-					slider_height: $('#axom-slider-height').val() || '420px'
+					slider_height_mode: hMode,
+					slider_height: (hMode === 'custom') ? hVal : 400
 				}
 			};
 
@@ -268,6 +274,21 @@
 			} else {
 				$('.axom-slider-options').slideUp(150);
 			}
+		});
+
+		// Slider Height Mode toggle (Default 400px vs Custom 200-600px).
+		$(document).on('change', '#axom-slider-height-mode', function () {
+			if ($(this).val() === 'custom') {
+				$('.axom-slider-custom-height-wrap').slideDown(150);
+			} else {
+				$('.axom-slider-custom-height-wrap').slideUp(150);
+			}
+		});
+
+		$(document).on('blur', '#axom-slider-height', function () {
+			var v = parseInt($(this).val(), 10);
+			if (isNaN(v)) v = 400;
+			$(this).val(Math.min(600, Math.max(200, v)));
 		});
 
 		// Enhance select.axom-input into sleek custom dropdowns.

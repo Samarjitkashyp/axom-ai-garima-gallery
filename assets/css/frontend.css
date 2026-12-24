@@ -144,7 +144,7 @@
 }
 
 .axom-layout-slider .axom-garima-item img {
-	height: var(--axom-slider-height, 420px);
+	height: var(--axom-slider-height, 400px);
 	width: 100%;
 	object-fit: cover;
 }

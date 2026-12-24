@@ -284,8 +284,9 @@ class Axom_Garima_Admin {
 		if ( ! is_array( $extra_settings ) ) {
 			$extra_settings = array();
 		}
-		$slider_width    = ! empty( $extra_settings['slider_width'] ) ? $extra_settings['slider_width'] : '100%';
-		$slider_height   = ! empty( $extra_settings['slider_height'] ) ? $extra_settings['slider_height'] : '420px';
+		$slider_width       = ! empty( $extra_settings['slider_width'] ) ? $extra_settings['slider_width'] : '100%';
+		$slider_height_mode = ( isset( $extra_settings['slider_height_mode'] ) && 'custom' === $extra_settings['slider_height_mode'] ) ? 'custom' : 'default';
+		$slider_height_num  = ! empty( $extra_settings['slider_height'] ) ? min( 600, max( 200, absint( $extra_settings['slider_height'] ) ) ) : 400;
 
 		$image_sizes   = get_intermediate_image_sizes();
 		$image_sizes[] = 'full';
@@ -448,14 +449,21 @@ class Axom_Garima_Admin {
 
 						<!-- Slider-Only Dimensions (Visible when Slider is selected) -->
 						<div class="axom-display-section axom-slider-options" <?php echo ( 'slider' !== $layout ) ? 'style="display:none;"' : ''; ?>>
-							<div class="axom-sidebar-row" style="grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 480px;">
+							<div class="axom-sidebar-row" style="grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 680px;">
 								<div class="axom-sidebar-field">
 									<label for="axom-slider-width"><?php esc_html_e( 'Slider Width', 'axom-ai-garima-gallery' ); ?></label>
 									<input type="text" id="axom-slider-width" name="slider_width" value="<?php echo esc_attr( $slider_width ); ?>" placeholder="100%" class="axom-input" />
 								</div>
 								<div class="axom-sidebar-field">
-									<label for="axom-slider-height"><?php esc_html_e( 'Slider Height', 'axom-ai-garima-gallery' ); ?></label>
-									<input type="text" id="axom-slider-height" name="slider_height" value="<?php echo esc_attr( $slider_height ); ?>" placeholder="420px" class="axom-input" />
+									<label for="axom-slider-height-mode"><?php esc_html_e( 'Slider Height', 'axom-ai-garima-gallery' ); ?></label>
+									<select id="axom-slider-height-mode" name="slider_height_mode" class="axom-input">
+										<option value="default" <?php selected( $slider_height_mode, 'default' ); ?>><?php esc_html_e( 'Default (400px)', 'axom-ai-garima-gallery' ); ?></option>
+										<option value="custom" <?php selected( $slider_height_mode, 'custom' ); ?>><?php esc_html_e( 'Custom (200px - 600px)', 'axom-ai-garima-gallery' ); ?></option>
+									</select>
+								</div>
+								<div class="axom-sidebar-field axom-slider-custom-height-wrap" <?php echo ( 'custom' !== $slider_height_mode ) ? 'style="display:none;"' : ''; ?>>
+									<label for="axom-slider-height"><?php esc_html_e( 'Custom Height (px)', 'axom-ai-garima-gallery' ); ?></label>
+									<input type="number" id="axom-slider-height" name="slider_height" min="200" max="600" value="<?php echo esc_attr( $slider_height_num ); ?>" class="axom-input" />
 								</div>
 							</div>
 						</div>
