@@ -127,7 +127,9 @@ class Axom_Garima_Settings {
 
 			<?php settings_errors(); ?>
 
-			<form method="post" action="options.php" class="axom-garima-settings-form">
+			<div class="axom-settings-layout">
+				<div class="axom-settings-main">
+					<form method="post" action="options.php" class="axom-garima-settings-form">
 				<?php settings_fields( 'axom_garima_settings_group' ); ?>
 
 				<!-- Card 1: Default Gallery Settings -->
@@ -336,7 +338,74 @@ class Axom_Garima_Settings {
 						</button>
 					</div>
 				</div>
-			</form>
+					</form>
+				</div>
+
+				<!-- Right Sidebar: Author & Other Plugins -->
+				<aside class="axom-settings-sidebar">
+					<div class="axom-garima-card axom-author-card">
+						<div class="axom-author-head">
+							<div class="axom-author-avatar">SK</div>
+							<div>
+								<h3 class="axom-author-name"><?php esc_html_e( 'Samarjit Kashyap', 'axom-ai-garima-gallery' ); ?></h3>
+								<span class="axom-author-role"><?php esc_html_e( 'Founder, Axom AI · WordPress Developer', 'axom-ai-garima-gallery' ); ?></span>
+							</div>
+						</div>
+
+						<p class="axom-author-bio">
+							<?php esc_html_e( 'Building fast, lightweight, and secure WordPress plugins and AI-powered web tools focused on clean UI and zero bloat.', 'axom-ai-garima-gallery' ); ?>
+						</p>
+
+						<div class="axom-author-social">
+							<a href="https://github.com/Samarjitkashyp" target="_blank" rel="noopener noreferrer" class="axom-social-pill">
+								<span class="dashicons dashicons-admin-site-alt3"></span> GitHub
+							</a>
+							<a href="https://x.com/Samarjitkashyp" target="_blank" rel="noopener noreferrer" class="axom-social-pill">
+								<span class="dashicons dashicons-share"></span> X / Twitter
+							</a>
+							<a href="https://mmhcguwahati.org" target="_blank" rel="noopener noreferrer" class="axom-social-pill">
+								<span class="dashicons dashicons-admin-links"></span> Website
+							</a>
+						</div>
+					</div>
+
+					<div class="axom-garima-card axom-other-plugins-card">
+						<div class="axom-card-head" style="margin-bottom:12px;padding-bottom:10px;">
+							<h2><?php esc_html_e( 'Other Plugins & Projects', 'axom-ai-garima-gallery' ); ?></h2>
+							<span class="axom-subtitle"><?php esc_html_e( 'More tools crafted by Axom AI', 'axom-ai-garima-gallery' ); ?></span>
+						</div>
+
+						<div class="axom-plugin-list">
+							<a href="https://github.com/Samarjitkashyp/axom-ai-garima-gallery" target="_blank" rel="noopener noreferrer" class="axom-plugin-item">
+								<span class="axom-plugin-icon"><span class="dashicons dashicons-format-gallery"></span></span>
+								<div class="axom-plugin-info">
+									<strong><?php esc_html_e( 'Axom AI Garima Gallery', 'axom-ai-garima-gallery' ); ?></strong>
+									<small><?php esc_html_e( 'Open-source responsive gallery plugin on GitHub', 'axom-ai-garima-gallery' ); ?></small>
+								</div>
+								<span class="dashicons dashicons-external axom-plugin-ext"></span>
+							</a>
+
+							<a href="https://github.com/Samarjitkashyp" target="_blank" rel="noopener noreferrer" class="axom-plugin-item">
+								<span class="axom-plugin-icon axom-plugin-icon-pro"><span class="dashicons dashicons-star-filled"></span></span>
+								<div class="axom-plugin-info">
+									<strong><?php esc_html_e( 'Axom AI Garima Premium', 'axom-ai-garima-gallery' ); ?></strong>
+									<small><?php esc_html_e( 'Video galleries, clone, JSON backup & Elementor', 'axom-ai-garima-gallery' ); ?></small>
+								</div>
+								<span class="dashicons dashicons-external axom-plugin-ext"></span>
+							</a>
+
+							<a href="https://github.com/Samarjitkashyp" target="_blank" rel="noopener noreferrer" class="axom-plugin-item">
+								<span class="axom-plugin-icon axom-plugin-icon-alt"><span class="dashicons dashicons-admin-tools"></span></span>
+								<div class="axom-plugin-info">
+									<strong><?php esc_html_e( 'More WordPress Tools', 'axom-ai-garima-gallery' ); ?></strong>
+									<small><?php esc_html_e( 'Explore repositories & updates on GitHub', 'axom-ai-garima-gallery' ); ?></small>
+								</div>
+								<span class="dashicons dashicons-external axom-plugin-ext"></span>
+							</a>
+						</div>
+					</div>
+				</aside>
+			</div>
 		</div>
 		<?php
 	}
