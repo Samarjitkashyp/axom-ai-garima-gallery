@@ -197,7 +197,13 @@
 					slider_height_mode: hMode,
 					slider_height: (hMode === 'custom') ? hVal : 400,
 					slider_arrow_color: $('#axom-slider-arrow-color').val() || '#ffffff',
-					slider_arrow_bg: $('#axom-slider-arrow-bg').val() || '#111827'
+					slider_arrow_bg: $('#axom-slider-arrow-bg').val() || '#111827',
+					aspect_ratio: $('#axom-aspect-ratio').val() || 'original',
+					border_radius: $('#axom-border-radius').val() || 8,
+					hover_overlay_icon: $('#axom-hover-overlay-icon').val() || 'none',
+					slider_autoplay: $('#axom-slider-autoplay').val() || 'off',
+					filter_tabs: $('#axom-filter-tabs').is(':checked') ? 1 : 0,
+					load_more: $('#axom-load-more').is(':checked') ? 1 : 0
 				}
 			};
 

@@ -315,6 +315,8 @@ class Axom_Garima_DB {
 					$extra_settings['slider_arrow_bg'] = $arrow_bg;
 				}
 			}
+
+			$extra_settings = apply_filters( 'axom_garima_sanitize_gallery_settings', $extra_settings, $data['settings'] );
 		}
 
 		$record = array(

@@ -84,7 +84,7 @@ class Axom_Garima_Settings {
 
 		$allowed_layouts = array( 'grid', 'masonry', 'slider' );
 
-		return array(
+		$sanitized = array(
 			'default_layout'           => ( isset( $input['default_layout'] ) && in_array( $input['default_layout'], $allowed_layouts, true ) ) ? $input['default_layout'] : 'grid',
 			'default_columns'          => isset( $input['default_columns'] ) ? min( 6, max( 1, absint( $input['default_columns'] ) ) ) : 3,
 			'default_gap'              => isset( $input['default_gap'] ) ? min( 60, absint( $input['default_gap'] ) ) : 16,
@@ -96,6 +96,8 @@ class Axom_Garima_Settings {
 			'custom_css'               => isset( $input['custom_css'] ) ? wp_strip_all_tags( $input['custom_css'] ) : '',
 			'delete_data_on_uninstall' => ! empty( $input['delete_data_on_uninstall'] ) ? 1 : 0,
 		);
+
+		return apply_filters( 'axom_garima_sanitize_global_settings', $sanitized, $input );
 	}
 
 	/**
@@ -221,51 +223,56 @@ class Axom_Garima_Settings {
 						</div>
 					</div>
 
+					<?php
+					$is_pro  = axom_garima_is_pro();
+					$pro_cls = $is_pro ? '' : 'axom-pro-locked axom-pro-trigger';
+					$pro_dis = $is_pro ? '' : 'disabled';
+					?>
 					<div class="axom-pro-divider">
-						<span><?php esc_html_e( 'Pro Lightbox & Protection Features', 'axom-ai-garima-gallery' ); ?></span>
+						<span><?php echo $is_pro ? esc_html__( 'Pro Lightbox & Protection Features (Unlocked)', 'axom-ai-garima-gallery' ) : esc_html__( 'Pro Lightbox & Protection Features', 'axom-ai-garima-gallery' ); ?></span>
 					</div>
 
 					<div class="axom-toggles-grid axom-settings-toggles">
-						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Lightbox Zoom & Fullscreen', 'axom-ai-garima-gallery' ); ?>">
+						<div class="axom-toggle-box <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Lightbox Zoom & Fullscreen', 'axom-ai-garima-gallery' ); ?>">
 							<div>
 								<span class="axom-toggle-label"><?php esc_html_e( 'Zoom & Fullscreen', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Add zoom in/out and fullscreen buttons in lightbox', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" disabled />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_zoom]" value="1" <?php checked( ! empty( $settings['pro_lightbox_zoom'] ) ); ?> <?php echo $pro_dis; ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
 
-						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Lightbox Download & Thumbnails', 'axom-ai-garima-gallery' ); ?>">
+						<div class="axom-toggle-box <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Lightbox Download & Thumbnails', 'axom-ai-garima-gallery' ); ?>">
 							<div>
 								<span class="axom-toggle-label"><?php esc_html_e( 'Download & Thumbnail Strip', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Show image download button & bottom thumbnails', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" disabled />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_download]" value="1" <?php checked( ! empty( $settings['pro_lightbox_download'] ) ); ?> <?php echo $pro_dis; ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
 
-						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Mobile Touch Swipe', 'axom-ai-garima-gallery' ); ?>">
+						<div class="axom-toggle-box <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Mobile Touch Swipe', 'axom-ai-garima-gallery' ); ?>">
 							<div>
 								<span class="axom-toggle-label"><?php esc_html_e( 'Mobile Touch Swipe', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Swipe left/right gestures on mobile lightbox', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" disabled />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_swipe]" value="1" <?php checked( ! empty( $settings['pro_lightbox_swipe'] ) ); ?> <?php echo $pro_dis; ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
 
-						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Right-Click & Watermark Protection', 'axom-ai-garima-gallery' ); ?>">
+						<div class="axom-toggle-box <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Right-Click & Watermark Protection', 'axom-ai-garima-gallery' ); ?>">
 							<div>
 								<span class="axom-toggle-label"><?php esc_html_e( 'Right-Click & Watermark', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Protect gallery photos from right-click saving', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" disabled />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_right_click_protect]" value="1" <?php checked( ! empty( $settings['pro_right_click_protect'] ) ); ?> <?php echo $pro_dis; ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
@@ -305,13 +312,13 @@ class Axom_Garima_Settings {
 							</label>
 						</div>
 
-						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" style="margin-top:12px;" data-feature="<?php esc_attr_e( 'Dedicated Elementor Widget', 'axom-ai-garima-gallery' ); ?>">
+						<div class="axom-toggle-box <?php echo esc_attr( $pro_cls ); ?>" style="margin-top:12px;" data-feature="<?php esc_attr_e( 'Dedicated Elementor Widget', 'axom-ai-garima-gallery' ); ?>">
 							<div>
 								<span class="axom-toggle-label"><?php esc_html_e( 'Elementor Widget Integration', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Drag-and-drop Garima Gallery widget inside Elementor Page Builder', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" disabled />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_elementor_widget]" value="1" <?php checked( ! empty( $settings['pro_elementor_widget'] ) ); ?> <?php echo $pro_dis; ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>

@@ -131,13 +131,15 @@ class Axom_Garima_Shortcode {
 			esc_attr( $slider_arrow_color ),
 			esc_attr( $slider_arrow_bg )
 		);
+		$inline_vars = apply_filters( 'axom_garima_shortcode_inline_vars', $inline_vars, $gallery, $extra_settings );
+		$extra_attrs = apply_filters( 'axom_garima_shortcode_wrapper_attrs', '', $gallery, $extra_settings );
 
 		ob_start();
 		?>
 		<div class="axom-garima-gallery axom-layout-<?php echo $layout; ?> axom-effect-<?php echo $effect; ?>"
 			id="axom-garima-<?php echo esc_attr( $gallery_id ); ?>"
 			style="<?php echo esc_attr( $inline_vars ); ?>"
-			data-lightbox="<?php echo $is_lightbox ? '1' : '0'; ?>">
+			data-lightbox="<?php echo $is_lightbox ? '1' : '0'; ?>" <?php echo $extra_attrs; ?>>
 
 			<?php if ( 'slider' === $gallery->layout ) : ?>
 				<button type="button" class="axom-slider-btn axom-slider-prev" aria-label="<?php esc_attr_e( 'Previous', 'axom-ai-garima-gallery' ); ?>">&#10094;</button>

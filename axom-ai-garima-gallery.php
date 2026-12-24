@@ -25,6 +25,17 @@ define( 'AXOM_GARIMA_FILE', __FILE__ );
 define( 'AXOM_GARIMA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AXOM_GARIMA_URL', plugin_dir_url( __FILE__ ) );
 
+if ( ! function_exists( 'axom_garima_is_pro' ) ) {
+	/**
+	 * Check whether Axom AI Garima Premium is active.
+	 *
+	 * @return bool
+	 */
+	function axom_garima_is_pro() {
+		return (bool) apply_filters( 'axom_garima_is_pro', false );
+	}
+}
+
 require_once AXOM_GARIMA_DIR . 'includes/class-axom-garima-db.php';
 require_once AXOM_GARIMA_DIR . 'includes/class-axom-garima-settings.php';
 require_once AXOM_GARIMA_DIR . 'includes/class-axom-garima-admin.php';
