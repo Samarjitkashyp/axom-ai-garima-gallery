@@ -1,10 +1,11 @@
 <?php
 /**
  * Plugin Name: Axom AI Garima Gallery
- * Plugin URI:  https://axomai.com/garima-gallery
+ * Plugin URI:  https://github.com/Samarjitkashyp/axom-ai-garima-gallery
  * Description: Professional responsive image gallery plugin with Grid, Masonry & Slider layouts, built-in Lightbox, custom database tables, Classic Editor & Gutenberg block support, and dedicated settings.
  * Version:     1.1.3
- * Author:      Axom AI
+ * Author:      Samarjit Kashyap
+ * Author URI:  https://aiaxom.co.in/
  * Text Domain: axom-ai-garima-gallery
  * Domain Path: /languages
  * Requires at least: 5.8
@@ -70,24 +71,12 @@ final class Axom_Garima_Gallery {
 	 * Constructor.
 	 */
 	private function __construct() {
-		add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
 		add_action( 'plugins_loaded', array( 'Axom_Garima_DB', 'maybe_upgrade' ) );
 
 		Axom_Garima_Settings::init();
 		Axom_Garima_Admin::init();
 		Axom_Garima_Shortcode::init();
 		Axom_Garima_Gutenberg::init();
-	}
-
-	/**
-	 * Load plugin translations.
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain(
-			'axom-ai-garima-gallery',
-			false,
-			dirname( plugin_basename( __FILE__ ) ) . '/languages'
-		);
 	}
 }
 

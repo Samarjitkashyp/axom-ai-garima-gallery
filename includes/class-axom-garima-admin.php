@@ -664,7 +664,6 @@ class Axom_Garima_Admin {
 						<?php
 						$is_pro             = axom_garima_is_pro();
 						$pro_cls            = $is_pro ? '' : 'axom-pro-locked axom-pro-trigger';
-						$pro_dis            = $is_pro ? '' : 'disabled';
 						$aspect_ratio       = ! empty( $extra_settings['aspect_ratio'] ) ? $extra_settings['aspect_ratio'] : 'original';
 						$border_radius      = isset( $extra_settings['border_radius'] ) ? absint( $extra_settings['border_radius'] ) : 8;
 						$hover_overlay_color = ! empty( $extra_settings['hover_overlay_color'] ) ? $extra_settings['hover_overlay_color'] : '#0f172a';
@@ -680,7 +679,7 @@ class Axom_Garima_Admin {
 						<div class="axom-display-section axom-controls-row" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
 							<div class="axom-sidebar-field <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Custom Image Aspect Ratio', 'axom-ai-garima-gallery' ); ?>">
 								<label for="axom-aspect-ratio"><?php esc_html_e( 'Aspect Ratio', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
-								<select id="axom-aspect-ratio" name="aspect_ratio" class="axom-input" <?php echo $pro_dis; ?>>
+								<select id="axom-aspect-ratio" name="aspect_ratio" class="axom-input" <?php disabled( ! $is_pro, true ); ?>>
 									<option value="original" <?php selected( $aspect_ratio, 'original' ); ?>><?php esc_html_e( 'Original', 'axom-ai-garima-gallery' ); ?></option>
 									<option value="1/1" <?php selected( $aspect_ratio, '1/1' ); ?>><?php esc_html_e( 'Square (1:1)', 'axom-ai-garima-gallery' ); ?></option>
 									<option value="4/3" <?php selected( $aspect_ratio, '4/3' ); ?>><?php esc_html_e( 'Landscape (4:3)', 'axom-ai-garima-gallery' ); ?></option>
@@ -690,18 +689,18 @@ class Axom_Garima_Admin {
 							</div>
 							<div class="axom-sidebar-field <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Custom Border Radius', 'axom-ai-garima-gallery' ); ?>">
 								<label for="axom-border-radius"><?php esc_html_e( 'Border Radius (px)', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
-								<input type="number" id="axom-border-radius" name="border_radius" min="0" max="50" value="<?php echo esc_attr( $border_radius ); ?>" class="axom-input" <?php echo $pro_dis; ?> />
+								<input type="number" id="axom-border-radius" name="border_radius" min="0" max="50" value="<?php echo esc_attr( $border_radius ); ?>" class="axom-input" <?php disabled( ! $is_pro, true ); ?> />
 							</div>
 							<div class="axom-sidebar-field <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Hover Overlay Color', 'axom-ai-garima-gallery' ); ?>">
 								<label for="axom-hover-overlay-color"><?php esc_html_e( 'Hover Overlay Color', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
 								<div class="axom-color-box">
-									<input type="color" id="axom-hover-overlay-color" name="hover_overlay_color" value="<?php echo esc_attr( $hover_overlay_color ); ?>" class="axom-color-input" <?php echo $pro_dis; ?> />
+									<input type="color" id="axom-hover-overlay-color" name="hover_overlay_color" value="<?php echo esc_attr( $hover_overlay_color ); ?>" class="axom-color-input" <?php disabled( ! $is_pro, true ); ?> />
 									<span class="axom-color-hex"><?php echo esc_html( $hover_overlay_color ); ?></span>
 								</div>
 							</div>
 							<div class="axom-sidebar-field <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Slider Autoplay & Speed', 'axom-ai-garima-gallery' ); ?>">
 								<label for="axom-slider-autoplay"><?php esc_html_e( 'Slider Autoplay', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
-								<select id="axom-slider-autoplay" name="slider_autoplay" class="axom-input" <?php echo $pro_dis; ?>>
+								<select id="axom-slider-autoplay" name="slider_autoplay" class="axom-input" <?php disabled( ! $is_pro, true ); ?>>
 									<option value="off" <?php selected( $slider_autoplay, 'off' ); ?>><?php esc_html_e( 'Off', 'axom-ai-garima-gallery' ); ?></option>
 									<option value="3000" <?php selected( $slider_autoplay, '3000' ); ?>><?php esc_html_e( 'On (3s)', 'axom-ai-garima-gallery' ); ?></option>
 									<option value="5000" <?php selected( $slider_autoplay, '5000' ); ?>><?php esc_html_e( 'On (5s)', 'axom-ai-garima-gallery' ); ?></option>
@@ -716,7 +715,7 @@ class Axom_Garima_Admin {
 									<small class="axom-toggle-desc"><?php esc_html_e( 'Show category filter tabs above gallery', 'axom-ai-garima-gallery' ); ?></small>
 								</div>
 								<label class="axom-switch">
-									<input type="checkbox" id="axom-filter-tabs" name="filter_tabs" value="1" <?php checked( $filter_tabs, 1 ); ?> <?php echo $pro_dis; ?> />
+									<input type="checkbox" id="axom-filter-tabs" name="filter_tabs" value="1" <?php checked( $filter_tabs, 1 ); ?> <?php disabled( ! $is_pro, true ); ?> />
 									<span class="axom-slider-pill"></span>
 								</label>
 							</div>
@@ -727,7 +726,7 @@ class Axom_Garima_Admin {
 									<small class="axom-toggle-desc"><?php esc_html_e( 'Paginate large galleries with Load More button', 'axom-ai-garima-gallery' ); ?></small>
 								</div>
 								<label class="axom-switch">
-									<input type="checkbox" id="axom-load-more" name="load_more" value="1" <?php checked( $load_more, 1 ); ?> <?php echo $pro_dis; ?> />
+									<input type="checkbox" id="axom-load-more" name="load_more" value="1" <?php checked( $load_more, 1 ); ?> <?php disabled( ! $is_pro, true ); ?> />
 									<span class="axom-slider-pill"></span>
 								</label>
 							</div>
@@ -805,8 +804,8 @@ class Axom_Garima_Admin {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'axom-ai-garima-gallery' ) ), 403 );
 		}
 
-		$raw_gallery = isset( $_POST['gallery'] ) ? wp_unslash( $_POST['gallery'] ) : array();
-		$raw_items   = isset( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : array();
+		$raw_gallery = ( isset( $_POST['gallery'] ) && is_array( $_POST['gallery'] ) ) ? map_deep( wp_unslash( $_POST['gallery'] ), 'sanitize_text_field' ) : array();
+		$raw_items   = isset( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per-field in Axom_Garima_DB::save_gallery().
 
 		if ( ! is_array( $raw_gallery ) || empty( $raw_gallery['title'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please enter a gallery title.', 'axom-ai-garima-gallery' ) ) );

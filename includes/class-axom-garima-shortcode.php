@@ -88,9 +88,9 @@ class Axom_Garima_Shortcode {
 		wp_enqueue_script( 'axom-garima-frontend' );
 
 		$settings    = Axom_Garima_Settings::get_all();
-		$lazy_attr   = ! empty( $settings['enable_lazyload'] ) ? 'loading="lazy"' : '';
-		$layout      = esc_attr( $gallery->layout );
-		$effect      = esc_attr( $gallery->hover_effect );
+		$is_lazy     = ! empty( $settings['enable_lazyload'] );
+		$layout      = $gallery->layout;
+		$effect      = $gallery->hover_effect;
 		$is_lightbox = ! empty( $gallery->enable_lightbox );
 		$show_cap    = ! empty( $gallery->show_caption );
 
@@ -136,10 +136,10 @@ class Axom_Garima_Shortcode {
 
 		ob_start();
 		?>
-		<div class="axom-garima-gallery axom-layout-<?php echo $layout; ?> axom-effect-<?php echo $effect; ?>"
+		<div class="axom-garima-gallery axom-layout-<?php echo esc_attr( $layout ); ?> axom-effect-<?php echo esc_attr( $effect ); ?>"
 			id="axom-garima-<?php echo esc_attr( $gallery_id ); ?>"
 			style="<?php echo esc_attr( $inline_vars ); ?>"
-			data-lightbox="<?php echo $is_lightbox ? '1' : '0'; ?>" <?php echo $extra_attrs; ?>>
+			data-lightbox="<?php echo $is_lightbox ? '1' : '0'; ?>" <?php echo wp_kses_data( $extra_attrs ); ?>>
 
 			<?php if ( 'slider' === $gallery->layout ) : ?>
 				<button type="button" class="axom-slider-btn axom-slider-prev" aria-label="<?php esc_attr_e( 'Previous', 'axom-ai-garima-gallery' ); ?>">&#10094;</button>
@@ -163,22 +163,22 @@ class Axom_Garima_Shortcode {
 							data-title="<?php echo esc_attr( $item->title ); ?>"
 							data-caption="<?php echo esc_attr( wp_strip_all_tags( $caption ) ); ?>"
 							data-video-url="<?php echo esc_url( $item->custom_link ); ?>">
-							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
+							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php if ( $is_lazy ) : ?>loading="lazy"<?php endif; ?> />
 						</a>
 					<?php elseif ( $is_lightbox && $full_src ) : ?>
 						<a href="<?php echo esc_url( $full_src ); ?>"
 							class="axom-garima-link axom-lightbox-trigger"
 							data-title="<?php echo esc_attr( $item->title ); ?>"
 							data-caption="<?php echo esc_attr( wp_strip_all_tags( $caption ) ); ?>">
-							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
+							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php if ( $is_lazy ) : ?>loading="lazy"<?php endif; ?> />
 						</a>
 					<?php elseif ( ! empty( $item->custom_link ) ) : ?>
 						<a href="<?php echo esc_url( $item->custom_link ); ?>" class="axom-garima-link" target="_blank" rel="noopener noreferrer">
-							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
+							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php if ( $is_lazy ) : ?>loading="lazy"<?php endif; ?> />
 						</a>
 					<?php else : ?>
 						<div class="axom-garima-link">
-							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
+							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php if ( $is_lazy ) : ?>loading="lazy"<?php endif; ?> />
 						</div>
 					<?php endif; ?>
 

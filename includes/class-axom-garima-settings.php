@@ -228,7 +228,6 @@ class Axom_Garima_Settings {
 					<?php
 					$is_pro  = axom_garima_is_pro();
 					$pro_cls = $is_pro ? '' : 'axom-pro-locked axom-pro-trigger';
-					$pro_dis = $is_pro ? '' : 'disabled';
 					?>
 					<div class="axom-pro-divider">
 						<span><?php echo $is_pro ? esc_html__( 'Pro Lightbox & Protection Features (Unlocked)', 'axom-ai-garima-gallery' ) : esc_html__( 'Pro Lightbox & Protection Features', 'axom-ai-garima-gallery' ); ?></span>
@@ -241,7 +240,7 @@ class Axom_Garima_Settings {
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Add zoom in/out and fullscreen buttons in lightbox', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_zoom]" value="1" <?php checked( ! empty( $settings['pro_lightbox_zoom'] ) ); ?> <?php echo $pro_dis; ?> />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_zoom]" value="1" <?php checked( ! empty( $settings['pro_lightbox_zoom'] ) ); ?> <?php disabled( ! $is_pro, true ); ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
@@ -252,7 +251,7 @@ class Axom_Garima_Settings {
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Show image download button & bottom thumbnails', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_download]" value="1" <?php checked( ! empty( $settings['pro_lightbox_download'] ) ); ?> <?php echo $pro_dis; ?> />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_download]" value="1" <?php checked( ! empty( $settings['pro_lightbox_download'] ) ); ?> <?php disabled( ! $is_pro, true ); ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
@@ -263,7 +262,7 @@ class Axom_Garima_Settings {
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Swipe left/right gestures on mobile lightbox', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_swipe]" value="1" <?php checked( ! empty( $settings['pro_lightbox_swipe'] ) ); ?> <?php echo $pro_dis; ?> />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_lightbox_swipe]" value="1" <?php checked( ! empty( $settings['pro_lightbox_swipe'] ) ); ?> <?php disabled( ! $is_pro, true ); ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
@@ -274,7 +273,7 @@ class Axom_Garima_Settings {
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Protect gallery photos from right-click saving', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_right_click_protect]" value="1" <?php checked( ! empty( $settings['pro_right_click_protect'] ) ); ?> <?php echo $pro_dis; ?> />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_right_click_protect]" value="1" <?php checked( ! empty( $settings['pro_right_click_protect'] ) ); ?> <?php disabled( ! $is_pro, true ); ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
@@ -320,7 +319,7 @@ class Axom_Garima_Settings {
 								<small class="axom-toggle-desc"><?php esc_html_e( 'Drag-and-drop Garima Gallery widget inside Elementor Page Builder', 'axom-ai-garima-gallery' ); ?></small>
 							</div>
 							<label class="axom-switch">
-								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_elementor_widget]" value="1" <?php checked( ! empty( $settings['pro_elementor_widget'] ) ); ?> <?php echo $pro_dis; ?> />
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[pro_elementor_widget]" value="1" <?php checked( ! empty( $settings['pro_elementor_widget'] ) ); ?> <?php disabled( ! $is_pro, true ); ?> />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>
