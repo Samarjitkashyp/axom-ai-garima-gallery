@@ -136,7 +136,7 @@ class Axom_Garima_DB {
 		$g_table = self::galleries_table();
 		$i_table = self::items_table();
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$results = $wpdb->get_results(
 			"SELECT g.*, COUNT(i.id) AS item_count,
 			 (SELECT i2.attachment_id FROM {$i_table} AS i2 WHERE i2.gallery_id = g.id ORDER BY i2.sort_order ASC, i2.id ASC LIMIT 1) AS cover_attachment_id
@@ -145,6 +145,7 @@ class Axom_Garima_DB {
 			 GROUP BY g.id
 			 ORDER BY g.id DESC"
 		);
+		// phpcs:enable
 
 		return is_array( $results ) ? $results : array();
 	}
@@ -341,6 +342,7 @@ class Axom_Garima_DB {
 		$formats = array( '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s', '%s' );
 
 		if ( $gallery_id > 0 ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$updated = $wpdb->update(
 				$g_table,
 				$record,
@@ -357,6 +359,7 @@ class Axom_Garima_DB {
 			$formats[]            = '%d';
 			$formats[]            = '%s';
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 			$inserted = $wpdb->insert( $g_table, $record, $formats );
 			if ( false === $inserted ) {
 				return false;
@@ -365,6 +368,7 @@ class Axom_Garima_DB {
 		}
 
 		// Replace gallery items in order.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete( $i_table, array( 'gallery_id' => $gallery_id ), array( '%d' ) );
 
 		if ( is_array( $items ) && ! empty( $items ) ) {
@@ -374,6 +378,7 @@ class Axom_Garima_DB {
 				if ( $attachment_id <= 0 ) {
 					continue;
 				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 				$wpdb->insert(
 					$i_table,
 					array(
