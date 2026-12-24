@@ -121,7 +121,6 @@
 			$('#axom-modal-title').val(activeEditCard.attr('data-title') || '');
 			$('#axom-modal-alt').val(activeEditCard.attr('data-alt') || '');
 			$('#axom-modal-caption').val(activeEditCard.attr('data-caption') || '');
-			$('#axom-modal-link').val(activeEditCard.attr('data-link') || '');
 			$('#axom-item-modal').addClass('is-open');
 		});
 
@@ -134,7 +133,6 @@
 			activeEditCard.attr('data-title', title);
 			activeEditCard.attr('data-alt', $('#axom-modal-alt').val());
 			activeEditCard.attr('data-caption', $('#axom-modal-caption').val());
-			activeEditCard.attr('data-link', $('#axom-modal-link').val());
 
 			activeEditCard.find('.axom-item-label').remove();
 			if (title) {

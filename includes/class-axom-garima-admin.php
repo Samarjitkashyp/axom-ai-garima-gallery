@@ -784,10 +784,6 @@ class Axom_Garima_Admin {
 							<label for="axom-modal-caption"><?php esc_html_e( 'Caption', 'axom-ai-garima-gallery' ); ?></label>
 							<textarea id="axom-modal-caption" rows="3" class="axom-textarea" placeholder="<?php esc_attr_e( 'Optional caption...', 'axom-ai-garima-gallery' ); ?>"></textarea>
 						</div>
-						<div class="axom-sidebar-field">
-							<label for="axom-modal-link"><?php esc_html_e( 'Custom Link (used when lightbox is off)', 'axom-ai-garima-gallery' ); ?></label>
-							<input type="url" id="axom-modal-link" class="axom-input" placeholder="https://" />
-						</div>
 					</div>
 					<div class="axom-modal-footer">
 						<button type="button" class="button axom-btn-ghost axom-modal-close"><?php esc_html_e( 'Cancel', 'axom-ai-garima-gallery' ); ?></button>
