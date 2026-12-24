@@ -97,7 +97,9 @@
 	width: 40px;
 	height: 40px;
 	border-radius: 50%;
-	border: none;
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
 	background: var(--axom-slider-arrow-bg, rgba(17, 24, 39, 0.75));
 	color: var(--axom-slider-arrow-color, #ffffff);
 	font-size: 18px;
@@ -108,8 +110,13 @@
 	transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.axom-slider-btn:hover {
+.axom-slider-btn:hover,
+.axom-slider-btn:focus,
+.axom-slider-btn:active {
 	opacity: 0.9;
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
 }
 
 .axom-slider-prev { left: 10px; }
