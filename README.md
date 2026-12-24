@@ -18,3 +18,8 @@ A clean, responsive, and modern WordPress image gallery plugin with dedicated cu
 ```text
 [axom_garima_gallery id="1"]
 ```
+
+## Premium Add-on
+
+Unlock Video Galleries (YouTube, Vimeo, MP4), Clone Gallery, JSON Import/Export, SEO Alt-Text Checker, Custom Aspect Ratio, Border Radius, Hover Overlay Color, Slider Autoplay, Load More Pagination, Right-Click Protection, and Dedicated Elementor Widget with **[Axom AI Garima Premium](https://github.com/Samarjitkashyp/axom-ai-garima-gallery-premium)**.
+

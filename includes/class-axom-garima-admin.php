@@ -929,6 +929,9 @@ class Axom_Garima_Admin {
 					</p>
 				</div>
 				<div class="axom-modal-footer" style="justify-content:center;">
+					<a href="https://github.com/Samarjitkashyp/axom-ai-garima-gallery-premium" target="_blank" rel="noopener noreferrer" class="button button-primary axom-btn-primary">
+						<?php esc_html_e( 'Get Garima Premium', 'axom-ai-garima-gallery' ); ?>
+					</a>
 					<button type="button" class="button axom-btn-ghost axom-modal-close"><?php esc_html_e( 'Close', 'axom-ai-garima-gallery' ); ?></button>
 				</div>
 			</div>
