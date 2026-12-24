@@ -132,7 +132,7 @@ class Axom_Garima_Settings {
 						<tr>
 							<th scope="row"><label for="axom-default-layout"><?php esc_html_e( 'Default Layout', 'axom-ai-garima-gallery' ); ?></label></th>
 							<td>
-								<select id="axom-default-layout" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_layout]">
+								<select id="axom-default-layout" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_layout]" class="axom-input" style="max-width:260px;">
 									<option value="grid" <?php selected( $settings['default_layout'], 'grid' ); ?>><?php esc_html_e( 'Grid', 'axom-ai-garima-gallery' ); ?></option>
 									<option value="masonry" <?php selected( $settings['default_layout'], 'masonry' ); ?>><?php esc_html_e( 'Masonry', 'axom-ai-garima-gallery' ); ?></option>
 									<option value="slider" <?php selected( $settings['default_layout'], 'slider' ); ?>><?php esc_html_e( 'Slider / Carousel', 'axom-ai-garima-gallery' ); ?></option>
@@ -154,7 +154,7 @@ class Axom_Garima_Settings {
 						<tr>
 							<th scope="row"><label for="axom-default-size"><?php esc_html_e( 'Default Image Size', 'axom-ai-garima-gallery' ); ?></label></th>
 							<td>
-								<select id="axom-default-size" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_image_size]">
+								<select id="axom-default-size" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_image_size]" class="axom-input" style="max-width:260px;">
 									<?php foreach ( array_unique( $image_sizes ) as $size ) : ?>
 										<option value="<?php echo esc_attr( $size ); ?>" <?php selected( $settings['default_image_size'], $size ); ?>>
 											<?php echo esc_html( ucwords( str_replace( array( '-', '_' ), ' ', $size ) ) ); ?>

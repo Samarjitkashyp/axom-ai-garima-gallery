@@ -592,7 +592,7 @@ class Axom_Garima_Admin {
 					<?php else : ?>
 						<div class="axom-sidebar-field">
 							<label for="axom-classic-gallery-select"><?php esc_html_e( 'Select Gallery', 'axom-ai-garima-gallery' ); ?></label>
-							<select id="axom-classic-gallery-select" class="widefat">
+							<select id="axom-classic-gallery-select" class="widefat axom-input">
 								<?php foreach ( $galleries as $g ) : ?>
 									<option value="<?php echo esc_attr( $g->id ); ?>">
 										<?php echo esc_html( sprintf( '#%d — %s (%s, %d images)', $g->id, $g->title, ucfirst( $g->layout ), $g->item_count ) ); ?>
