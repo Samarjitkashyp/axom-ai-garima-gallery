@@ -667,7 +667,7 @@ class Axom_Garima_Admin {
 						$pro_dis            = $is_pro ? '' : 'disabled';
 						$aspect_ratio       = ! empty( $extra_settings['aspect_ratio'] ) ? $extra_settings['aspect_ratio'] : 'original';
 						$border_radius      = isset( $extra_settings['border_radius'] ) ? absint( $extra_settings['border_radius'] ) : 8;
-						$hover_overlay_icon = ! empty( $extra_settings['hover_overlay_icon'] ) ? $extra_settings['hover_overlay_icon'] : 'none';
+						$hover_overlay_color = ! empty( $extra_settings['hover_overlay_color'] ) ? $extra_settings['hover_overlay_color'] : '#0f172a';
 						$slider_autoplay    = ! empty( $extra_settings['slider_autoplay'] ) ? $extra_settings['slider_autoplay'] : 'off';
 						$filter_tabs        = ! empty( $extra_settings['filter_tabs'] ) ? 1 : 0;
 						$load_more          = ! empty( $extra_settings['load_more'] ) ? 1 : 0;
@@ -692,13 +692,12 @@ class Axom_Garima_Admin {
 								<label for="axom-border-radius"><?php esc_html_e( 'Border Radius (px)', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
 								<input type="number" id="axom-border-radius" name="border_radius" min="0" max="50" value="<?php echo esc_attr( $border_radius ); ?>" class="axom-input" <?php echo $pro_dis; ?> />
 							</div>
-							<div class="axom-sidebar-field <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Hover Overlay Icon', 'axom-ai-garima-gallery' ); ?>">
-								<label for="axom-hover-overlay-icon"><?php esc_html_e( 'Hover Overlay Icon', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
-								<select id="axom-hover-overlay-icon" name="hover_overlay_icon" class="axom-input" <?php echo $pro_dis; ?>>
-									<option value="none" <?php selected( $hover_overlay_icon, 'none' ); ?>><?php esc_html_e( 'None', 'axom-ai-garima-gallery' ); ?></option>
-									<option value="zoom" <?php selected( $hover_overlay_icon, 'zoom' ); ?>><?php esc_html_e( 'Zoom Icon', 'axom-ai-garima-gallery' ); ?></option>
-									<option value="eye" <?php selected( $hover_overlay_icon, 'eye' ); ?>><?php esc_html_e( 'Eye Icon', 'axom-ai-garima-gallery' ); ?></option>
-								</select>
+							<div class="axom-sidebar-field <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Hover Overlay Color', 'axom-ai-garima-gallery' ); ?>">
+								<label for="axom-hover-overlay-color"><?php esc_html_e( 'Hover Overlay Color', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+								<div class="axom-color-box">
+									<input type="color" id="axom-hover-overlay-color" name="hover_overlay_color" value="<?php echo esc_attr( $hover_overlay_color ); ?>" class="axom-color-input" <?php echo $pro_dis; ?> />
+									<span class="axom-color-hex"><?php echo esc_html( $hover_overlay_color ); ?></span>
+								</div>
 							</div>
 							<div class="axom-sidebar-field <?php echo esc_attr( $pro_cls ); ?>" data-feature="<?php esc_attr_e( 'Slider Autoplay & Speed', 'axom-ai-garima-gallery' ); ?>">
 								<label for="axom-slider-autoplay"><?php esc_html_e( 'Slider Autoplay', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>

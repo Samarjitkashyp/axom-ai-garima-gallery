@@ -200,7 +200,7 @@
 					slider_arrow_bg: $('#axom-slider-arrow-bg').val() || '#111827',
 					aspect_ratio: $('#axom-aspect-ratio').val() || 'original',
 					border_radius: $('#axom-border-radius').val() || 8,
-					hover_overlay_icon: $('#axom-hover-overlay-icon').val() || 'none',
+					hover_overlay_color: $('#axom-hover-overlay-color').val() || '#0f172a',
 					slider_autoplay: $('#axom-slider-autoplay').val() || 'off',
 					filter_tabs: $('#axom-filter-tabs').is(':checked') ? 1 : 0,
 					load_more: $('#axom-load-more').is(':checked') ? 1 : 0
