@@ -92,7 +92,7 @@ class Axom_Garima_Shortcode {
 		$layout      = esc_attr( $gallery->layout );
 		$effect      = esc_attr( $gallery->hover_effect );
 		$is_lightbox = ! empty( $gallery->enable_lightbox );
-		$show_cap    = ! empty( $gallery->show_caption ) && ( 'grid' === $gallery->layout );
+		$show_cap    = ! empty( $gallery->show_caption );
 
 		$extra_settings = ! empty( $gallery->settings ) ? json_decode( $gallery->settings, true ) : array();
 		if ( ! is_array( $extra_settings ) ) {
@@ -171,14 +171,9 @@ class Axom_Garima_Shortcode {
 						</div>
 					<?php endif; ?>
 
-					<?php if ( $show_cap && ( ! empty( $item->title ) || ! empty( $caption ) ) ) : ?>
+					<?php if ( $show_cap && ! empty( $caption ) ) : ?>
 						<figcaption class="axom-garima-caption">
-							<?php if ( ! empty( $item->title ) ) : ?>
-								<strong class="axom-garima-title"><?php echo esc_html( $item->title ); ?></strong>
-							<?php endif; ?>
-							<?php if ( ! empty( $caption ) ) : ?>
-								<span class="axom-garima-desc"><?php echo wp_kses_post( $caption ); ?></span>
-							<?php endif; ?>
+							<span class="axom-garima-desc"><?php echo wp_kses_post( $caption ); ?></span>
 						</figcaption>
 					<?php endif; ?>
 				</figure>

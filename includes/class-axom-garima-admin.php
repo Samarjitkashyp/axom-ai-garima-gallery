@@ -278,7 +278,7 @@ class Axom_Garima_Admin {
 		$gap             = $gallery ? $gallery->gap : $defaults['default_gap'];
 		$image_size      = $gallery ? $gallery->image_size : $defaults['default_image_size'];
 		$enable_lightbox = $gallery ? $gallery->enable_lightbox : $defaults['enable_lightbox'];
-		$show_caption    = $gallery ? $gallery->show_caption : 1;
+		$show_caption    = $gallery ? $gallery->show_caption : 0;
 		$hover_effect    = $gallery ? $gallery->hover_effect : 'zoom';
 		$extra_settings  = ( $gallery && ! empty( $gallery->settings ) ) ? json_decode( $gallery->settings, true ) : array();
 		if ( ! is_array( $extra_settings ) ) {
