@@ -363,7 +363,7 @@ class Axom_Garima_Settings {
 							<a href="https://x.com/Samarjitkashyp" target="_blank" rel="noopener noreferrer" class="axom-social-pill">
 								<span class="dashicons dashicons-share"></span> X / Twitter
 							</a>
-							<a href="https://mmhcguwahati.org" target="_blank" rel="noopener noreferrer" class="axom-social-pill">
+							<a href="https://aiaxom.co.in/" target="_blank" rel="noopener noreferrer" class="axom-social-pill">
 								<span class="dashicons dashicons-admin-links"></span> Website
 							</a>
 						</div>
