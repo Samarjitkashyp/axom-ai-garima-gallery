@@ -214,14 +214,13 @@
 			});
 		});
 
-		// Delete gallery from list table.
+		// Delete gallery from list table (AJAX + refresh table).
 		$(document).on('click', '.axom-delete-gallery', function () {
 			if (!window.confirm(AxomGarimaAdmin.confirmDelete)) {
 				return;
 			}
 			var $btn = $(this);
 			var id = $btn.data('id');
-			var $row = $btn.closest('tr');
 
 			$btn.prop('disabled', true);
 			$.post(AxomGarimaAdmin.ajaxUrl, {
@@ -230,9 +229,7 @@
 				id: id
 			}).done(function (res) {
 				if (res.success) {
-					$row.fadeOut(200, function () {
-						$(this).remove();
-					});
+					fetchGalleriesTable();
 				} else {
 					window.alert((res.data && res.data.message) ? res.data.message : AxomGarimaAdmin.errorText);
 					$btn.prop('disabled', false);
@@ -376,13 +373,54 @@
 			}
 		});
 
-		// Client-side search filter on All Galleries table.
-		$(document).on('input', '#axom-gallery-search', function () {
-			var q = $(this).val().toLowerCase().trim();
-			$('.axom-premium-table tbody tr').each(function () {
-				var title = $(this).attr('data-title') || '';
-				$(this).toggle(!q || title.indexOf(q) !== -1);
+		// AJAX Table: Search, Layout Filter, and Pagination.
+		var tableState = { search: '', layout: '', page: 1 };
+		var searchTimer = null;
+
+		function fetchGalleriesTable() {
+			if (!$('#axom-galleries-tbody').length) {
+				return;
+			}
+			$('.axom-table-spinner').addClass('is-active');
+			$.post(AxomGarimaAdmin.ajaxUrl, {
+				action: 'axom_garima_fetch_galleries',
+				nonce: AxomGarimaAdmin.fetchNonce,
+				search: tableState.search,
+				layout: tableState.layout,
+				page: tableState.page
+			}).done(function (res) {
+				if (res.success && res.data) {
+					$('#axom-galleries-tbody').html(res.data.rows);
+					$('#axom-table-pagination').html(res.data.pagination);
+					$('#axom-stat-galleries').text(res.data.total_galleries);
+					$('#axom-stat-images').text(res.data.total_images);
+				}
+			}).always(function () {
+				$('.axom-table-spinner').removeClass('is-active');
 			});
+		}
+
+		$(document).on('input', '#axom-gallery-search', function () {
+			tableState.search = $(this).val().trim();
+			tableState.page = 1;
+			clearTimeout(searchTimer);
+			searchTimer = setTimeout(fetchGalleriesTable, 250);
+		});
+
+		$(document).on('click', '.axom-filter-pill', function () {
+			$('.axom-filter-pill').removeClass('is-active');
+			$(this).addClass('is-active');
+			tableState.layout = $(this).attr('data-layout') || '';
+			tableState.page = 1;
+			fetchGalleriesTable();
+		});
+
+		$(document).on('click', '.axom-page-btn', function () {
+			if ($(this).is(':disabled')) {
+				return;
+			}
+			tableState.page = parseInt($(this).attr('data-page'), 10) || 1;
+			fetchGalleriesTable();
 		});
 
 		// Classic Editor: Open Insert Gallery modal.

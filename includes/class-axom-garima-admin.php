@@ -18,9 +18,10 @@ class Axom_Garima_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menus' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 
-		// AJAX endpoints for gallery builder.
+		// AJAX endpoints for gallery builder & list table.
 		add_action( 'wp_ajax_axom_garima_save_gallery', array( __CLASS__, 'ajax_save_gallery' ) );
 		add_action( 'wp_ajax_axom_garima_delete_gallery', array( __CLASS__, 'ajax_delete_gallery' ) );
+		add_action( 'wp_ajax_axom_garima_fetch_galleries', array( __CLASS__, 'ajax_fetch_galleries' ) );
 
 		// Classic Editor button + modal.
 		add_action( 'media_buttons', array( __CLASS__, 'add_classic_editor_button' ), 15 );
@@ -109,6 +110,7 @@ class Axom_Garima_Admin {
 				'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 				'saveNonce'       => wp_create_nonce( 'axom_garima_save_gallery' ),
 				'deleteNonce'     => wp_create_nonce( 'axom_garima_delete_gallery' ),
+				'fetchNonce'      => wp_create_nonce( 'axom_garima_fetch_galleries' ),
 				'listUrl'         => admin_url( 'admin.php?page=axom-garima-gallery' ),
 				'editUrl'         => admin_url( 'admin.php?page=axom-garima-gallery-edit' ),
 				'mediaTitle'      => __( 'Select Images for Garima Gallery', 'axom-ai-garima-gallery' ),
@@ -131,11 +133,8 @@ class Axom_Garima_Admin {
 			wp_die( esc_html__( 'You do not have permission to view this page.', 'axom-ai-garima-gallery' ) );
 		}
 
-		$galleries    = Axom_Garima_DB::get_galleries();
-		$total_images = 0;
-		foreach ( $galleries as $g ) {
-			$total_images += (int) $g->item_count;
-		}
+		$data      = Axom_Garima_DB::query_galleries( array( 'page' => 1, 'per_page' => 10 ) );
+		$galleries = $data['items'];
 		?>
 		<div class="wrap axom-garima-wrap">
 			<div class="axom-garima-header">
@@ -153,7 +152,7 @@ class Axom_Garima_Admin {
 				</div>
 			</div>
 
-			<?php if ( empty( $galleries ) ) : ?>
+			<?php if ( 0 === $data['total_galleries'] ) : ?>
 				<div class="axom-garima-empty-state axom-garima-card">
 					<div class="axom-empty-icon">
 						<span class="dashicons dashicons-format-gallery"></span>
@@ -168,11 +167,11 @@ class Axom_Garima_Admin {
 				<div class="axom-stats-row">
 					<div class="axom-stat-card">
 						<span class="axom-stat-label"><?php esc_html_e( 'Total Galleries', 'axom-ai-garima-gallery' ); ?></span>
-						<strong class="axom-stat-value"><?php echo esc_html( count( $galleries ) ); ?></strong>
+						<strong class="axom-stat-value" id="axom-stat-galleries"><?php echo esc_html( $data['total_galleries'] ); ?></strong>
 					</div>
 					<div class="axom-stat-card">
 						<span class="axom-stat-label"><?php esc_html_e( 'Total Images', 'axom-ai-garima-gallery' ); ?></span>
-						<strong class="axom-stat-value"><?php echo esc_html( $total_images ); ?></strong>
+						<strong class="axom-stat-value" id="axom-stat-images"><?php echo esc_html( $data['total_images'] ); ?></strong>
 					</div>
 					<div class="axom-stat-card">
 						<span class="axom-stat-label"><?php esc_html_e( 'Editor Support', 'axom-ai-garima-gallery' ); ?></span>
@@ -180,12 +179,18 @@ class Axom_Garima_Admin {
 					</div>
 				</div>
 
-				<div class="axom-table-card">
+				<div class="axom-table-card" id="axom-ajax-table-card">
 					<div class="axom-table-topbar">
-						<span class="axom-table-title"><?php esc_html_e( 'All Galleries', 'axom-ai-garima-gallery' ); ?></span>
+						<div class="axom-filter-pills">
+							<button type="button" class="axom-filter-pill is-active" data-layout=""><?php esc_html_e( 'All', 'axom-ai-garima-gallery' ); ?></button>
+							<button type="button" class="axom-filter-pill" data-layout="grid"><?php esc_html_e( 'Grid', 'axom-ai-garima-gallery' ); ?></button>
+							<button type="button" class="axom-filter-pill" data-layout="masonry"><?php esc_html_e( 'Masonry', 'axom-ai-garima-gallery' ); ?></button>
+							<button type="button" class="axom-filter-pill" data-layout="slider"><?php esc_html_e( 'Slider', 'axom-ai-garima-gallery' ); ?></button>
+						</div>
 						<div class="axom-search-box">
 							<span class="dashicons dashicons-search"></span>
 							<input type="search" id="axom-gallery-search" placeholder="<?php esc_attr_e( 'Search galleries...', 'axom-ai-garima-gallery' ); ?>" />
+							<span class="spinner axom-table-spinner"></span>
 						</div>
 					</div>
 
@@ -199,62 +204,163 @@ class Axom_Garima_Admin {
 								<th style="width:150px;text-align:right;"><?php esc_html_e( 'Actions', 'axom-ai-garima-gallery' ); ?></th>
 							</tr>
 						</thead>
-						<tbody>
-							<?php foreach ( $galleries as $gallery ) :
-								$edit_url  = admin_url( 'admin.php?page=axom-garima-gallery-edit&id=' . absint( $gallery->id ) );
-								$shortcode = '[axom_garima_gallery id="' . absint( $gallery->id ) . '"]';
-								$cover_url = ! empty( $gallery->cover_attachment_id ) ? wp_get_attachment_image_url( $gallery->cover_attachment_id, 'thumbnail' ) : '';
-								?>
-								<tr data-gallery-id="<?php echo esc_attr( $gallery->id ); ?>" data-title="<?php echo esc_attr( strtolower( $gallery->title ) ); ?>">
-									<td>
-										<div class="axom-gallery-cell">
-											<a href="<?php echo esc_url( $edit_url ); ?>" class="axom-thumb-box">
-												<?php if ( $cover_url ) : ?>
-													<img src="<?php echo esc_url( $cover_url ); ?>" alt="" />
-												<?php else : ?>
-													<span class="dashicons dashicons-format-image"></span>
-												<?php endif; ?>
-											</a>
-											<div class="axom-gallery-meta">
-												<a href="<?php echo esc_url( $edit_url ); ?>" class="axom-gallery-name">
-													<?php echo esc_html( $gallery->title ); ?>
-												</a>
-												<span class="axom-gallery-id">ID #<?php echo esc_html( $gallery->id ); ?> &middot; <?php echo esc_html( $gallery->columns_desktop ); ?> <?php esc_html_e( 'cols', 'axom-ai-garima-gallery' ); ?></span>
-											</div>
-										</div>
-									</td>
-									<td>
-										<span class="axom-badge axom-badge-<?php echo esc_attr( $gallery->layout ); ?>"><?php echo esc_html( ucfirst( $gallery->layout ) ); ?></span>
-									</td>
-									<td>
-										<span class="axom-count-pill"><?php echo esc_html( $gallery->item_count ); ?></span>
-									</td>
-									<td>
-										<div class="axom-shortcode-box">
-											<code><?php echo esc_html( $shortcode ); ?></code>
-											<button type="button" class="axom-copy-btn" data-copy="<?php echo esc_attr( $shortcode ); ?>">
-												<?php esc_html_e( 'Copy', 'axom-ai-garima-gallery' ); ?>
-											</button>
-										</div>
-									</td>
-									<td style="text-align:right;">
-										<div class="axom-row-actions">
-											<a href="<?php echo esc_url( $edit_url ); ?>" class="button button-small axom-btn-ghost"><?php esc_html_e( 'Edit', 'axom-ai-garima-gallery' ); ?></a>
-											<?php if ( current_user_can( 'delete_posts' ) ) : ?>
-												<button type="button" class="button button-small axom-btn-danger axom-delete-gallery" data-id="<?php echo esc_attr( $gallery->id ); ?>">
-													<?php esc_html_e( 'Delete', 'axom-ai-garima-gallery' ); ?>
-												</button>
-											<?php endif; ?>
-										</div>
-									</td>
-								</tr>
-							<?php endforeach; ?>
+						<tbody id="axom-galleries-tbody">
+							<?php echo self::render_table_rows( $galleries ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</tbody>
 					</table>
+
+					<div class="axom-table-footer" id="axom-table-pagination">
+						<?php echo self::render_pagination( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</div>
 				</div>
 			<?php endif; ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Render table rows HTML for All Galleries (used on initial load & AJAX).
+	 *
+	 * @param array $galleries Gallery rows.
+	 * @return string
+	 */
+	public static function render_table_rows( $galleries ) {
+		ob_start();
+		if ( empty( $galleries ) ) :
+			?>
+			<tr>
+				<td colspan="5" class="axom-empty-row">
+					<?php esc_html_e( 'No matching galleries found.', 'axom-ai-garima-gallery' ); ?>
+				</td>
+			</tr>
+			<?php
+		else :
+			foreach ( $galleries as $gallery ) :
+				$edit_url  = admin_url( 'admin.php?page=axom-garima-gallery-edit&id=' . absint( $gallery->id ) );
+				$shortcode = '[axom_garima_gallery id="' . absint( $gallery->id ) . '"]';
+				$cover_url = ! empty( $gallery->cover_attachment_id ) ? wp_get_attachment_image_url( $gallery->cover_attachment_id, 'thumbnail' ) : '';
+				?>
+				<tr data-gallery-id="<?php echo esc_attr( $gallery->id ); ?>">
+					<td>
+						<div class="axom-gallery-cell">
+							<a href="<?php echo esc_url( $edit_url ); ?>" class="axom-thumb-box">
+								<?php if ( $cover_url ) : ?>
+									<img src="<?php echo esc_url( $cover_url ); ?>" alt="" />
+								<?php else : ?>
+									<span class="dashicons dashicons-format-image"></span>
+								<?php endif; ?>
+							</a>
+							<div class="axom-gallery-meta">
+								<a href="<?php echo esc_url( $edit_url ); ?>" class="axom-gallery-name">
+									<?php echo esc_html( $gallery->title ); ?>
+								</a>
+								<span class="axom-gallery-id">ID #<?php echo esc_html( $gallery->id ); ?> &middot; <?php echo esc_html( $gallery->columns_desktop ); ?> <?php esc_html_e( 'cols', 'axom-ai-garima-gallery' ); ?></span>
+							</div>
+						</div>
+					</td>
+					<td>
+						<span class="axom-badge axom-badge-<?php echo esc_attr( $gallery->layout ); ?>"><?php echo esc_html( ucfirst( $gallery->layout ) ); ?></span>
+					</td>
+					<td>
+						<span class="axom-count-pill"><?php echo esc_html( $gallery->item_count ); ?></span>
+					</td>
+					<td>
+						<div class="axom-shortcode-box">
+							<code><?php echo esc_html( $shortcode ); ?></code>
+							<button type="button" class="axom-copy-btn" data-copy="<?php echo esc_attr( $shortcode ); ?>">
+								<?php esc_html_e( 'Copy', 'axom-ai-garima-gallery' ); ?>
+							</button>
+						</div>
+					</td>
+					<td style="text-align:right;">
+						<div class="axom-row-actions">
+							<a href="<?php echo esc_url( $edit_url ); ?>" class="button button-small axom-btn-ghost"><?php esc_html_e( 'Edit', 'axom-ai-garima-gallery' ); ?></a>
+							<?php if ( current_user_can( 'delete_posts' ) ) : ?>
+								<button type="button" class="button button-small axom-btn-danger axom-delete-gallery" data-id="<?php echo esc_attr( $gallery->id ); ?>">
+									<?php esc_html_e( 'Delete', 'axom-ai-garima-gallery' ); ?>
+								</button>
+							<?php endif; ?>
+						</div>
+					</td>
+				</tr>
+				<?php
+			endforeach;
+		endif;
+		return ob_get_clean();
+	}
+
+	/**
+	 * Render pagination footer HTML for All Galleries.
+	 *
+	 * @param array $data Query result metadata.
+	 * @return string
+	 */
+	public static function render_pagination( $data ) {
+		$total       = (int) $data['total'];
+		$page        = (int) $data['page'];
+		$per_page    = (int) $data['per_page'];
+		$total_pages = (int) $data['total_pages'];
+
+		$start = $total > 0 ? ( ( $page - 1 ) * $per_page + 1 ) : 0;
+		$end   = min( $total, $page * $per_page );
+
+		ob_start();
+		?>
+		<span class="axom-pagination-info">
+			<?php
+			printf(
+				/* translators: 1: start item, 2: end item, 3: total items */
+				esc_html__( 'Showing %1$d–%2$d of %3$d galleries', 'axom-ai-garima-gallery' ),
+				$start,
+				$end,
+				$total
+			);
+			?>
+		</span>
+		<?php if ( $total_pages > 1 ) : ?>
+			<div class="axom-pagination-btns">
+				<button type="button" class="axom-page-btn" data-page="<?php echo esc_attr( $page - 1 ); ?>" <?php disabled( $page <= 1 ); ?>>&lsaquo; <?php esc_html_e( 'Prev', 'axom-ai-garima-gallery' ); ?></button>
+				<?php for ( $i = 1; $i <= $total_pages; $i++ ) : ?>
+					<button type="button" class="axom-page-btn <?php echo ( $i === $page ) ? 'is-active' : ''; ?>" data-page="<?php echo esc_attr( $i ); ?>"><?php echo esc_html( $i ); ?></button>
+				<?php endfor; ?>
+				<button type="button" class="axom-page-btn" data-page="<?php echo esc_attr( $page + 1 ); ?>" <?php disabled( $page >= $total_pages ); ?>><?php esc_html_e( 'Next', 'axom-ai-garima-gallery' ); ?> &rsaquo;</button>
+			</div>
+		<?php endif; ?>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * AJAX: Fetch filtered/paginated galleries for the admin table.
+	 */
+	public static function ajax_fetch_galleries() {
+		check_ajax_referer( 'axom_garima_fetch_galleries', 'nonce' );
+
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'axom-ai-garima-gallery' ) ), 403 );
+		}
+
+		$search = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+		$layout = isset( $_POST['layout'] ) ? sanitize_key( wp_unslash( $_POST['layout'] ) ) : '';
+		$page   = isset( $_POST['page'] ) ? absint( $_POST['page'] ) : 1;
+
+		$data = Axom_Garima_DB::query_galleries(
+			array(
+				'search'   => $search,
+				'layout'   => $layout,
+				'page'     => $page,
+				'per_page' => 10,
+			)
+		);
+
+		wp_send_json_success(
+			array(
+				'rows'            => self::render_table_rows( $data['items'] ),
+				'pagination'      => self::render_pagination( $data ),
+				'total_galleries' => $data['total_galleries'],
+				'total_images'    => $data['total_images'],
+			)
+		);
 	}
 
 	/**
