@@ -187,7 +187,9 @@
 				settings: {
 					slider_width: $('#axom-slider-width').val() || '100%',
 					slider_height_mode: hMode,
-					slider_height: (hMode === 'custom') ? hVal : 400
+					slider_height: (hMode === 'custom') ? hVal : 400,
+					slider_arrow_color: $('#axom-slider-arrow-color').val() || '#ffffff',
+					slider_arrow_bg: $('#axom-slider-arrow-bg').val() || '#111827'
 				}
 			};
 
@@ -283,6 +285,10 @@
 			} else {
 				$('.axom-slider-custom-height-wrap').slideUp(150);
 			}
+		});
+
+		$(document).on('input change', '.axom-color-input', function () {
+			$(this).closest('.axom-color-box').find('.axom-color-hex').text($(this).val());
 		});
 
 		$(document).on('blur', '#axom-slider-height', function () {

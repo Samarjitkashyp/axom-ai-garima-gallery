@@ -209,6 +209,8 @@ class Axom_Garima_DB {
 			'slider_width'       => '100%',
 			'slider_height_mode' => 'default',
 			'slider_height'      => '400px',
+			'slider_arrow_color' => '#ffffff',
+			'slider_arrow_bg'    => '#111827',
 		);
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
 			if ( ! empty( $data['settings']['slider_width'] ) ) {
@@ -223,6 +225,19 @@ class Axom_Garima_DB {
 				$extra_settings['slider_height'] = $h_num . 'px';
 			} else {
 				$extra_settings['slider_height'] = '400px';
+			}
+
+			if ( ! empty( $data['settings']['slider_arrow_color'] ) ) {
+				$arrow_color = sanitize_hex_color( $data['settings']['slider_arrow_color'] );
+				if ( $arrow_color ) {
+					$extra_settings['slider_arrow_color'] = $arrow_color;
+				}
+			}
+			if ( ! empty( $data['settings']['slider_arrow_bg'] ) ) {
+				$arrow_bg = sanitize_hex_color( $data['settings']['slider_arrow_bg'] );
+				if ( $arrow_bg ) {
+					$extra_settings['slider_arrow_bg'] = $arrow_bg;
+				}
 			}
 		}
 

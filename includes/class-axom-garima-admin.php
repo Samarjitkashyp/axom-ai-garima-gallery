@@ -287,6 +287,8 @@ class Axom_Garima_Admin {
 		$slider_width       = ! empty( $extra_settings['slider_width'] ) ? $extra_settings['slider_width'] : '100%';
 		$slider_height_mode = ( isset( $extra_settings['slider_height_mode'] ) && 'custom' === $extra_settings['slider_height_mode'] ) ? 'custom' : 'default';
 		$slider_height_num  = ! empty( $extra_settings['slider_height'] ) ? min( 600, max( 200, absint( $extra_settings['slider_height'] ) ) ) : 400;
+		$slider_arrow_color = ! empty( $extra_settings['slider_arrow_color'] ) ? $extra_settings['slider_arrow_color'] : '#ffffff';
+		$slider_arrow_bg    = ! empty( $extra_settings['slider_arrow_bg'] ) ? $extra_settings['slider_arrow_bg'] : '#111827';
 
 		$image_sizes   = get_intermediate_image_sizes();
 		$image_sizes[] = 'full';
@@ -447,9 +449,9 @@ class Axom_Garima_Admin {
 							</div>
 						</div>
 
-						<!-- Slider-Only Dimensions (Visible when Slider is selected) -->
+						<!-- Slider-Only Dimensions & Arrows (Visible when Slider is selected) -->
 						<div class="axom-display-section axom-slider-options" <?php echo ( 'slider' !== $layout ) ? 'style="display:none;"' : ''; ?>>
-							<div class="axom-sidebar-row" style="grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 680px;">
+							<div class="axom-controls-row" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
 								<div class="axom-sidebar-field">
 									<label for="axom-slider-width"><?php esc_html_e( 'Slider Width', 'axom-ai-garima-gallery' ); ?></label>
 									<input type="text" id="axom-slider-width" name="slider_width" value="<?php echo esc_attr( $slider_width ); ?>" placeholder="100%" class="axom-input" />
@@ -464,6 +466,20 @@ class Axom_Garima_Admin {
 								<div class="axom-sidebar-field axom-slider-custom-height-wrap" <?php echo ( 'custom' !== $slider_height_mode ) ? 'style="display:none;"' : ''; ?>>
 									<label for="axom-slider-height"><?php esc_html_e( 'Custom Height (px)', 'axom-ai-garima-gallery' ); ?></label>
 									<input type="number" id="axom-slider-height" name="slider_height" min="200" max="600" value="<?php echo esc_attr( $slider_height_num ); ?>" class="axom-input" />
+								</div>
+								<div class="axom-sidebar-field">
+									<label for="axom-slider-arrow-color"><?php esc_html_e( 'Arrow Color', 'axom-ai-garima-gallery' ); ?></label>
+									<div class="axom-color-box">
+										<input type="color" id="axom-slider-arrow-color" name="slider_arrow_color" value="<?php echo esc_attr( $slider_arrow_color ); ?>" class="axom-color-input" />
+										<span class="axom-color-hex"><?php echo esc_html( $slider_arrow_color ); ?></span>
+									</div>
+								</div>
+								<div class="axom-sidebar-field">
+									<label for="axom-slider-arrow-bg"><?php esc_html_e( 'Arrow Background', 'axom-ai-garima-gallery' ); ?></label>
+									<div class="axom-color-box">
+										<input type="color" id="axom-slider-arrow-bg" name="slider_arrow_bg" value="<?php echo esc_attr( $slider_arrow_bg ); ?>" class="axom-color-input" />
+										<span class="axom-color-hex"><?php echo esc_html( $slider_arrow_bg ); ?></span>
+									</div>
 								</div>
 							</div>
 						</div>

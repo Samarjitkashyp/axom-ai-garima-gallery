@@ -111,14 +111,25 @@ class Axom_Garima_Shortcode {
 			$slider_height = '400px';
 		}
 
+		$slider_arrow_color = ! empty( $extra_settings['slider_arrow_color'] ) ? sanitize_hex_color( $extra_settings['slider_arrow_color'] ) : '#ffffff';
+		$slider_arrow_bg    = ! empty( $extra_settings['slider_arrow_bg'] ) ? sanitize_hex_color( $extra_settings['slider_arrow_bg'] ) : '#111827';
+		if ( ! $slider_arrow_color ) {
+			$slider_arrow_color = '#ffffff';
+		}
+		if ( ! $slider_arrow_bg ) {
+			$slider_arrow_bg = '#111827';
+		}
+
 		$inline_vars = sprintf(
-			'--axom-cols-desktop:%d;--axom-cols-tablet:%d;--axom-cols-mobile:%d;--axom-gap:%dpx;--axom-slider-width:%s;--axom-slider-height:%s;',
+			'--axom-cols-desktop:%d;--axom-cols-tablet:%d;--axom-cols-mobile:%d;--axom-gap:%dpx;--axom-slider-width:%s;--axom-slider-height:%s;--axom-slider-arrow-color:%s;--axom-slider-arrow-bg:%s;',
 			absint( $gallery->columns_desktop ),
 			absint( $gallery->columns_tablet ),
 			absint( $gallery->columns_mobile ),
 			absint( $gallery->gap ),
 			esc_attr( $slider_width ),
-			esc_attr( $slider_height )
+			esc_attr( $slider_height ),
+			esc_attr( $slider_arrow_color ),
+			esc_attr( $slider_arrow_bg )
 		);
 
 		ob_start();
