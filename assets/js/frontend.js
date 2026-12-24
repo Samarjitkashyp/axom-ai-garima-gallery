@@ -146,6 +146,35 @@
 				}
 			});
 		});
+
+		// True Left-to-Right Masonry Layout
+		function layoutMasonry(masonry) {
+			var gap = parseFloat(window.getComputedStyle(masonry).columnGap) || 16;
+			masonry.querySelectorAll('.axom-garima-item').forEach(function (item) {
+				item.style.gridRowEnd = 'auto';
+				var contentHeight = item.getBoundingClientRect().height;
+				var rowSpan = Math.ceil(contentHeight + gap);
+				item.style.gridRowEnd = 'span ' + rowSpan;
+			});
+		}
+
+		var masonryGalleries = document.querySelectorAll('.axom-layout-masonry');
+		if (masonryGalleries.length) {
+			masonryGalleries.forEach(function (masonry) {
+				layoutMasonry(masonry);
+				masonry.querySelectorAll('img').forEach(function (img) {
+					if (!img.complete) {
+						img.addEventListener('load', function () {
+							layoutMasonry(masonry);
+						});
+					}
+				});
+			});
+
+			window.addEventListener('resize', function () {
+				masonryGalleries.forEach(layoutMasonry);
+			});
+		}
 	}
 
 	if (document.readyState === 'loading') {

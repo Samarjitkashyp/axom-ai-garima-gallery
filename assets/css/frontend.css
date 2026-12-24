@@ -21,31 +21,32 @@
 
 /* Masonry Layout */
 .axom-layout-masonry {
-	column-count: var(--axom-cols-desktop, 3);
+	display: grid;
+	grid-template-columns: repeat(var(--axom-cols-desktop, 3), minmax(0, 1fr));
 	column-gap: var(--axom-gap, 16px);
+	row-gap: 0;
+	grid-auto-rows: 1px;
+	align-items: start;
 }
 
 .axom-layout-masonry .axom-garima-item {
-	break-inside: avoid;
 	margin-bottom: var(--axom-gap, 16px);
+	width: 100%;
+	align-self: start;
 }
 
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
-	.axom-layout-grid {
-		grid-template-columns: repeat(var(--axom-cols-tablet, 2), minmax(0, 1fr));
-	}
+	.axom-layout-grid,
 	.axom-layout-masonry {
-		column-count: var(--axom-cols-tablet, 2);
+		grid-template-columns: repeat(var(--axom-cols-tablet, 2), minmax(0, 1fr));
 	}
 }
 
 @media (max-width: 640px) {
-	.axom-layout-grid {
-		grid-template-columns: repeat(var(--axom-cols-mobile, 1), minmax(0, 1fr));
-	}
+	.axom-layout-grid,
 	.axom-layout-masonry {
-		column-count: var(--axom-cols-mobile, 1);
+		grid-template-columns: repeat(var(--axom-cols-mobile, 1), minmax(0, 1fr));
 	}
 }
 
