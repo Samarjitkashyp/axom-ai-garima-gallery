@@ -1,0 +1,165 @@
+<?php
+/**
+ * Shortcode & Frontend Renderer for Axom AI Garima Gallery.
+ *
+ * @package Axom_AI_Garima_Gallery
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class Axom_Garima_Shortcode {
+
+	/**
+	 * Initialize hooks.
+	 */
+	public static function init() {
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'register_assets' ) );
+		add_shortcode( 'axom_garima_gallery', array( __CLASS__, 'render_gallery' ) );
+	}
+
+	/**
+	 * Register frontend CSS & JS (enqueued only when gallery is rendered).
+	 */
+	public static function register_assets() {
+		wp_register_style(
+			'axom-garima-frontend',
+			AXOM_GARIMA_URL . 'assets/css/frontend.css',
+			array(),
+			AXOM_GARIMA_VERSION
+		);
+
+		wp_register_script(
+			'axom-garima-frontend',
+			AXOM_GARIMA_URL . 'assets/js/frontend.js',
+			array(),
+			AXOM_GARIMA_VERSION,
+			true
+		);
+
+		$settings = Axom_Garima_Settings::get_all();
+		if ( ! empty( $settings['custom_css'] ) ) {
+			wp_add_inline_style( 'axom-garima-frontend', $settings['custom_css'] );
+		}
+
+		wp_localize_script(
+			'axom-garima-frontend',
+			'AxomGarimaConfig',
+			array(
+				'showCaption' => ! empty( $settings['lightbox_show_caption'] ) ? 1 : 0,
+				'showCounter' => ! empty( $settings['lightbox_show_counter'] ) ? 1 : 0,
+			)
+		);
+	}
+
+	/**
+	 * Render gallery shortcode.
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return string
+	 */
+	public static function render_gallery( $atts ) {
+		$atts = shortcode_atts(
+			array(
+				'id' => 0,
+			),
+			$atts,
+			'axom_garima_gallery'
+		);
+
+		$gallery_id = absint( $atts['id'] );
+		if ( ! $gallery_id ) {
+			return '';
+		}
+
+		$gallery = Axom_Garima_DB::get_gallery( $gallery_id );
+		if ( ! $gallery ) {
+			return '';
+		}
+
+		$items = Axom_Garima_DB::get_gallery_items( $gallery_id );
+		if ( empty( $items ) ) {
+			return '';
+		}
+
+		wp_enqueue_style( 'axom-garima-frontend' );
+		wp_enqueue_script( 'axom-garima-frontend' );
+
+		$settings    = Axom_Garima_Settings::get_all();
+		$lazy_attr   = ! empty( $settings['enable_lazyload'] ) ? 'loading="lazy"' : '';
+		$layout      = esc_attr( $gallery->layout );
+		$effect      = esc_attr( $gallery->hover_effect );
+		$is_lightbox = ! empty( $gallery->enable_lightbox );
+		$show_cap    = ! empty( $gallery->show_caption );
+
+		$inline_vars = sprintf(
+			'--axom-cols-desktop:%d;--axom-cols-tablet:%d;--axom-cols-mobile:%d;--axom-gap:%dpx;',
+			absint( $gallery->columns_desktop ),
+			absint( $gallery->columns_tablet ),
+			absint( $gallery->columns_mobile ),
+			absint( $gallery->gap )
+		);
+
+		ob_start();
+		?>
+		<div class="axom-garima-gallery axom-layout-<?php echo $layout; ?> axom-effect-<?php echo $effect; ?>"
+			id="axom-garima-<?php echo esc_attr( $gallery_id ); ?>"
+			style="<?php echo esc_attr( $inline_vars ); ?>"
+			data-lightbox="<?php echo $is_lightbox ? '1' : '0'; ?>">
+
+			<?php if ( 'slider' === $gallery->layout ) : ?>
+				<button type="button" class="axom-slider-btn axom-slider-prev" aria-label="<?php esc_attr_e( 'Previous', 'axom-ai-garima-gallery' ); ?>">&#10094;</button>
+				<div class="axom-slider-track">
+			<?php endif; ?>
+
+			<?php foreach ( $items as $item ) :
+				$img_src  = wp_get_attachment_image_url( $item->attachment_id, $gallery->image_size );
+				$full_src = wp_get_attachment_image_url( $item->attachment_id, 'full' );
+				if ( ! $img_src ) {
+					continue;
+				}
+				$alt     = ! empty( $item->alt_text ) ? $item->alt_text : $item->title;
+				$caption = $item->caption;
+				?>
+				<figure class="axom-garima-item">
+					<?php if ( $is_lightbox && $full_src ) : ?>
+						<a href="<?php echo esc_url( $full_src ); ?>"
+							class="axom-garima-link axom-lightbox-trigger"
+							data-title="<?php echo esc_attr( $item->title ); ?>"
+							data-caption="<?php echo esc_attr( wp_strip_all_tags( $caption ) ); ?>">
+							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
+						</a>
+					<?php elseif ( ! empty( $item->custom_link ) ) : ?>
+						<a href="<?php echo esc_url( $item->custom_link ); ?>" class="axom-garima-link" target="_blank" rel="noopener noreferrer">
+							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
+						</a>
+					<?php else : ?>
+						<div class="axom-garima-link">
+							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
+						</div>
+					<?php endif; ?>
+
+					<?php if ( $show_cap && ( ! empty( $item->title ) || ! empty( $caption ) ) ) : ?>
+						<figcaption class="axom-garima-caption">
+							<?php if ( ! empty( $item->title ) ) : ?>
+								<strong class="axom-garima-title"><?php echo esc_html( $item->title ); ?></strong>
+							<?php endif; ?>
+							<?php if ( ! empty( $caption ) ) : ?>
+								<span class="axom-garima-desc"><?php echo wp_kses_post( $caption ); ?></span>
+							<?php endif; ?>
+						</figcaption>
+					<?php endif; ?>
+				</figure>
+			<?php endforeach; ?>
+
+			<?php if ( 'slider' === $gallery->layout ) : ?>
+				</div>
+				<button type="button" class="axom-slider-btn axom-slider-next" aria-label="<?php esc_attr_e( 'Next', 'axom-ai-garima-gallery' ); ?>">&#10095;</button>
+			<?php endif; ?>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+}

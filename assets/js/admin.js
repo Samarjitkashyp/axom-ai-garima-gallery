@@ -1,0 +1,284 @@
+(function ($) {
+	'use strict';
+
+	var mediaFrame = null;
+	var activeEditCard = null;
+	var activeEditorId = null;
+
+	function escapeAttr(str) {
+		return String(str || '')
+			.replace(/&/g, '&amp;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;');
+	}
+
+	function toggleEmptyState() {
+		if ($('#axom-items-container .axom-item-card').length > 0) {
+			$('#axom-no-items-msg').hide();
+		} else {
+			$('#axom-no-items-msg').show();
+		}
+	}
+
+	function showNotice(type, msg) {
+		var $notice = $('#axom-garima-notice');
+		$notice
+			.removeClass('notice-success notice-error')
+			.addClass(type === 'success' ? 'notice-success' : 'notice-error')
+			.find('p')
+			.text(msg);
+		$notice.fadeIn();
+	}
+
+	$(document).ready(function () {
+		// Sortable drag & drop.
+		if ($.fn.sortable && $('#axom-items-container').length) {
+			$('#axom-items-container').sortable({
+				items: '.axom-item-card',
+				placeholder: 'axom-item-placeholder',
+				tolerance: 'pointer',
+				opacity: 0.85
+			});
+		}
+
+		// Add images via WordPress Media Library.
+		$(document).on('click', '#axom-add-images-btn', function (e) {
+			e.preventDefault();
+
+			if (mediaFrame) {
+				mediaFrame.open();
+				return;
+			}
+
+			mediaFrame = wp.media({
+				title: AxomGarimaAdmin.mediaTitle,
+				button: { text: AxomGarimaAdmin.mediaButton },
+				multiple: true,
+				library: { type: 'image' }
+			});
+
+			mediaFrame.on('select', function () {
+				var selection = mediaFrame.state().get('selection');
+				selection.each(function (attachment) {
+					var data = attachment.toJSON();
+					var thumb = (data.sizes && data.sizes.medium) ? data.sizes.medium.url : data.url;
+					var title = data.title || '';
+					var caption = data.caption || '';
+					var alt = data.alt || '';
+
+					var html =
+						'<div class="axom-item-card" ' +
+						'data-attachment-id="' + escapeAttr(data.id) + '" ' +
+						'data-title="' + escapeAttr(title) + '" ' +
+						'data-caption="' + escapeAttr(caption) + '" ' +
+						'data-alt="' + escapeAttr(alt) + '" ' +
+						'data-link="">' +
+						'<img src="' + escapeAttr(thumb) + '" alt="" />' +
+						'<div class="axom-item-overlay">' +
+						'<button type="button" class="axom-item-edit" title="Edit Details"><span class="dashicons dashicons-edit"></span></button>' +
+						'<button type="button" class="axom-item-remove" title="Remove"><span class="dashicons dashicons-trash"></span></button>' +
+						'</div>' +
+						(title ? '<div class="axom-item-label">' + escapeAttr(title) + '</div>' : '') +
+						'</div>';
+
+					$('#axom-items-container').append(html);
+				});
+				toggleEmptyState();
+			});
+
+			mediaFrame.open();
+		});
+
+		// Remove single image.
+		$(document).on('click', '.axom-item-remove', function () {
+			$(this).closest('.axom-item-card').fadeOut(180, function () {
+				$(this).remove();
+				toggleEmptyState();
+			});
+		});
+
+		// Clear all images.
+		$(document).on('click', '#axom-clear-images-btn', function () {
+			if ($('#axom-items-container .axom-item-card').length === 0) {
+				return;
+			}
+			if (window.confirm(AxomGarimaAdmin.confirmClear)) {
+				$('#axom-items-container').empty();
+				toggleEmptyState();
+			}
+		});
+
+		// Open image metadata modal.
+		$(document).on('click', '.axom-item-edit', function () {
+			activeEditCard = $(this).closest('.axom-item-card');
+			$('#axom-modal-title').val(activeEditCard.attr('data-title') || '');
+			$('#axom-modal-alt').val(activeEditCard.attr('data-alt') || '');
+			$('#axom-modal-caption').val(activeEditCard.attr('data-caption') || '');
+			$('#axom-modal-link').val(activeEditCard.attr('data-link') || '');
+			$('#axom-item-modal').fadeIn(150);
+		});
+
+		// Apply metadata changes.
+		$(document).on('click', '#axom-modal-apply', function () {
+			if (!activeEditCard) {
+				return;
+			}
+			var title = $('#axom-modal-title').val();
+			activeEditCard.attr('data-title', title);
+			activeEditCard.attr('data-alt', $('#axom-modal-alt').val());
+			activeEditCard.attr('data-caption', $('#axom-modal-caption').val());
+			activeEditCard.attr('data-link', $('#axom-modal-link').val());
+
+			activeEditCard.find('.axom-item-label').remove();
+			if (title) {
+				activeEditCard.append('<div class="axom-item-label">' + escapeAttr(title) + '</div>');
+			}
+			$('#axom-item-modal').fadeOut(150);
+			activeEditCard = null;
+		});
+
+		// Close any modal.
+		$(document).on('click', '.axom-modal-close', function () {
+			$(this).closest('.axom-modal').fadeOut(150);
+			activeEditCard = null;
+		});
+
+		// Save gallery via AJAX.
+		$('#axom-garima-builder-form').on('submit', function (e) {
+			e.preventDefault();
+
+			var $btn = $('#axom-save-gallery-btn');
+			$btn.prop('disabled', true).text(AxomGarimaAdmin.savingText);
+
+			var items = [];
+			$('#axom-items-container .axom-item-card').each(function () {
+				var $card = $(this);
+				items.push({
+					attachment_id: $card.attr('data-attachment-id'),
+					title: $card.attr('data-title') || '',
+					caption: $card.attr('data-caption') || '',
+					alt_text: $card.attr('data-alt') || '',
+					custom_link: $card.attr('data-link') || ''
+				});
+			});
+
+			var galleryData = {
+				id: $('#axom-gallery-id').val(),
+				title: $('#axom-gallery-title').val(),
+				layout: $('#axom-layout').val(),
+				columns_desktop: $('#axom-col-desktop').val(),
+				columns_tablet: $('#axom-col-tablet').val(),
+				columns_mobile: $('#axom-col-mobile').val(),
+				gap: $('#axom-gap').val(),
+				image_size: $('#axom-image-size').val(),
+				hover_effect: $('#axom-hover-effect').val(),
+				enable_lightbox: $('input[name="enable_lightbox"]').is(':checked') ? 1 : 0,
+				show_caption: $('input[name="show_caption"]').is(':checked') ? 1 : 0
+			};
+
+			$.post(AxomGarimaAdmin.ajaxUrl, {
+				action: 'axom_garima_save_gallery',
+				nonce: AxomGarimaAdmin.saveNonce,
+				gallery: galleryData,
+				items: JSON.stringify(items)
+			}).done(function (res) {
+				if (res.success) {
+					showNotice('success', res.data.message);
+					if (!galleryData.id && res.data.editUrl) {
+						window.location.href = res.data.editUrl;
+					}
+				} else {
+					showNotice('error', (res.data && res.data.message) ? res.data.message : AxomGarimaAdmin.errorText);
+				}
+			}).fail(function () {
+				showNotice('error', AxomGarimaAdmin.errorText);
+			}).always(function () {
+				$btn.prop('disabled', false).text(AxomGarimaAdmin.saveText);
+			});
+		});
+
+		// Delete gallery from list table.
+		$(document).on('click', '.axom-delete-gallery', function () {
+			if (!window.confirm(AxomGarimaAdmin.confirmDelete)) {
+				return;
+			}
+			var $btn = $(this);
+			var id = $btn.data('id');
+			var $row = $btn.closest('tr');
+
+			$btn.prop('disabled', true);
+			$.post(AxomGarimaAdmin.ajaxUrl, {
+				action: 'axom_garima_delete_gallery',
+				nonce: AxomGarimaAdmin.deleteNonce,
+				id: id
+			}).done(function (res) {
+				if (res.success) {
+					$row.fadeOut(200, function () {
+						$(this).remove();
+					});
+				} else {
+					window.alert((res.data && res.data.message) ? res.data.message : AxomGarimaAdmin.errorText);
+					$btn.prop('disabled', false);
+				}
+			}).fail(function () {
+				window.alert(AxomGarimaAdmin.errorText);
+				$btn.prop('disabled', false);
+			});
+		});
+
+		// Copy shortcode button.
+		$(document).on('click', '.axom-copy-btn', function () {
+			var $btn = $(this);
+			var text = $btn.attr('data-copy');
+			var orig = $btn.text();
+
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text);
+			} else {
+				var $temp = $('<textarea>');
+				$('body').append($temp);
+				$temp.val(text).select();
+				document.execCommand('copy');
+				$temp.remove();
+			}
+
+			$btn.text(AxomGarimaAdmin.copiedText);
+			setTimeout(function () {
+				$btn.text(orig);
+			}, 1500);
+		});
+
+		// Client-side search filter on All Galleries table.
+		$(document).on('input', '#axom-gallery-search', function () {
+			var q = $(this).val().toLowerCase().trim();
+			$('.axom-premium-table tbody tr').each(function () {
+				var title = $(this).attr('data-title') || '';
+				$(this).toggle(!q || title.indexOf(q) !== -1);
+			});
+		});
+
+		// Classic Editor: Open Insert Gallery modal.
+		$(document).on('click', '.axom-classic-insert-btn', function () {
+			activeEditorId = $(this).data('editor') || 'content';
+			$('#axom-classic-modal').fadeIn(150);
+		});
+
+		// Classic Editor: Insert shortcode into editor.
+		$(document).on('click', '#axom-classic-insert-confirm', function () {
+			var galleryId = $('#axom-classic-gallery-select').val();
+			if (!galleryId) {
+				return;
+			}
+			var shortcode = '[axom_garima_gallery id="' + galleryId + '"]';
+			if (typeof window.send_to_editor === 'function') {
+				window.send_to_editor(shortcode);
+			} else if (activeEditorId && $('#' + activeEditorId).length) {
+				var $ta = $('#' + activeEditorId);
+				$ta.val($ta.val() + '\n' + shortcode);
+			}
+			$('#axom-classic-modal').fadeOut(150);
+		});
+	});
+})(jQuery);

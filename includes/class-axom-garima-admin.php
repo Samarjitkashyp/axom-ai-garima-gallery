@@ -1,0 +1,595 @@
+<?php
+/**
+ * Admin UI & Classic Editor Integration for Axom AI Garima Gallery.
+ *
+ * @package Axom_AI_Garima_Gallery
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class Axom_Garima_Admin {
+
+	/**
+	 * Initialize hooks.
+	 */
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'register_menus' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+
+		// AJAX endpoints for gallery builder.
+		add_action( 'wp_ajax_axom_garima_save_gallery', array( __CLASS__, 'ajax_save_gallery' ) );
+		add_action( 'wp_ajax_axom_garima_delete_gallery', array( __CLASS__, 'ajax_delete_gallery' ) );
+
+		// Classic Editor button + modal.
+		add_action( 'media_buttons', array( __CLASS__, 'add_classic_editor_button' ), 15 );
+		add_action( 'admin_footer', array( __CLASS__, 'render_classic_editor_modal' ) );
+	}
+
+	/**
+	 * Register plugin admin menu and submenus.
+	 */
+	public static function register_menus() {
+		add_menu_page(
+			__( 'Axom AI Garima Gallery', 'axom-ai-garima-gallery' ),
+			__( 'Garima Gallery', 'axom-ai-garima-gallery' ),
+			'edit_posts',
+			'axom-garima-gallery',
+			array( __CLASS__, 'render_list_page' ),
+			'dashicons-format-gallery',
+			26
+		);
+
+		add_submenu_page(
+			'axom-garima-gallery',
+			__( 'All Galleries', 'axom-ai-garima-gallery' ),
+			__( 'All Galleries', 'axom-ai-garima-gallery' ),
+			'edit_posts',
+			'axom-garima-gallery',
+			array( __CLASS__, 'render_list_page' )
+		);
+
+		add_submenu_page(
+			'axom-garima-gallery',
+			__( 'Add New Gallery', 'axom-ai-garima-gallery' ),
+			__( 'Add New Gallery', 'axom-ai-garima-gallery' ),
+			'edit_posts',
+			'axom-garima-gallery-edit',
+			array( __CLASS__, 'render_edit_page' )
+		);
+
+		add_submenu_page(
+			'axom-garima-gallery',
+			__( 'Settings', 'axom-ai-garima-gallery' ),
+			__( 'Settings', 'axom-ai-garima-gallery' ),
+			'manage_options',
+			'axom-garima-gallery-settings',
+			array( 'Axom_Garima_Settings', 'render_page' )
+		);
+	}
+
+	/**
+	 * Enqueue admin scripts & styles.
+	 *
+	 * @param string $hook Current admin page hook.
+	 */
+	public static function enqueue_assets( $hook ) {
+		$is_plugin_page = ( false !== strpos( $hook, 'axom-garima-gallery' ) );
+		$is_editor_page = in_array( $hook, array( 'post.php', 'post-new.php' ), true );
+
+		if ( ! $is_plugin_page && ! $is_editor_page ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'axom-garima-admin',
+			AXOM_GARIMA_URL . 'assets/css/admin.css',
+			array(),
+			AXOM_GARIMA_VERSION
+		);
+
+		if ( $is_plugin_page ) {
+			wp_enqueue_media();
+			wp_enqueue_script( 'jquery-ui-sortable' );
+		}
+
+		wp_enqueue_script(
+			'axom-garima-admin',
+			AXOM_GARIMA_URL . 'assets/js/admin.js',
+			array( 'jquery', 'jquery-ui-sortable' ),
+			AXOM_GARIMA_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'axom-garima-admin',
+			'AxomGarimaAdmin',
+			array(
+				'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
+				'saveNonce'       => wp_create_nonce( 'axom_garima_save_gallery' ),
+				'deleteNonce'     => wp_create_nonce( 'axom_garima_delete_gallery' ),
+				'listUrl'         => admin_url( 'admin.php?page=axom-garima-gallery' ),
+				'editUrl'         => admin_url( 'admin.php?page=axom-garima-gallery-edit' ),
+				'mediaTitle'      => __( 'Select Images for Garima Gallery', 'axom-ai-garima-gallery' ),
+				'mediaButton'     => __( 'Add to Gallery', 'axom-ai-garima-gallery' ),
+				'confirmDelete'   => __( 'Are you sure you want to delete this gallery? This cannot be undone.', 'axom-ai-garima-gallery' ),
+				'confirmClear'    => __( 'Remove all images from this gallery?', 'axom-ai-garima-gallery' ),
+				'copiedText'      => __( 'Copied!', 'axom-ai-garima-gallery' ),
+				'savingText'      => __( 'Saving...', 'axom-ai-garima-gallery' ),
+				'saveText'        => __( 'Save Gallery', 'axom-ai-garima-gallery' ),
+				'errorText'       => __( 'Something went wrong. Please try again.', 'axom-ai-garima-gallery' ),
+			)
+		);
+	}
+
+	/**
+	 * Render All Galleries list page.
+	 */
+	public static function render_list_page() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'You do not have permission to view this page.', 'axom-ai-garima-gallery' ) );
+		}
+
+		$galleries    = Axom_Garima_DB::get_galleries();
+		$total_images = 0;
+		foreach ( $galleries as $g ) {
+			$total_images += (int) $g->item_count;
+		}
+		?>
+		<div class="wrap axom-garima-wrap">
+			<div class="axom-garima-header">
+				<div>
+					<h1><?php esc_html_e( 'Garima Gallery', 'axom-ai-garima-gallery' ); ?></h1>
+					<p class="axom-subtitle"><?php esc_html_e( 'Create and manage responsive image galleries for Classic Editor, Gutenberg, and shortcodes.', 'axom-ai-garima-gallery' ); ?></p>
+				</div>
+				<div class="axom-header-actions">
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=axom-garima-gallery-settings' ) ); ?>" class="button axom-btn-ghost">
+						<span class="dashicons dashicons-admin-generic"></span> <?php esc_html_e( 'Settings', 'axom-ai-garima-gallery' ); ?>
+					</a>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=axom-garima-gallery-edit' ) ); ?>" class="button button-primary axom-btn-primary">
+						<span class="dashicons dashicons-plus-alt2"></span> <?php esc_html_e( 'New Gallery', 'axom-ai-garima-gallery' ); ?>
+					</a>
+				</div>
+			</div>
+
+			<?php if ( empty( $galleries ) ) : ?>
+				<div class="axom-garima-empty-state axom-garima-card">
+					<div class="axom-empty-icon">
+						<span class="dashicons dashicons-format-gallery"></span>
+					</div>
+					<h2><?php esc_html_e( 'No Galleries Created Yet', 'axom-ai-garima-gallery' ); ?></h2>
+					<p><?php esc_html_e( 'Build your first Grid, Masonry, or Slider gallery in just a few clicks.', 'axom-ai-garima-gallery' ); ?></p>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=axom-garima-gallery-edit' ) ); ?>" class="button button-primary axom-btn-primary">
+						<?php esc_html_e( 'Create First Gallery', 'axom-ai-garima-gallery' ); ?>
+					</a>
+				</div>
+			<?php else : ?>
+				<div class="axom-stats-row">
+					<div class="axom-stat-card">
+						<span class="axom-stat-label"><?php esc_html_e( 'Total Galleries', 'axom-ai-garima-gallery' ); ?></span>
+						<strong class="axom-stat-value"><?php echo esc_html( count( $galleries ) ); ?></strong>
+					</div>
+					<div class="axom-stat-card">
+						<span class="axom-stat-label"><?php esc_html_e( 'Total Images', 'axom-ai-garima-gallery' ); ?></span>
+						<strong class="axom-stat-value"><?php echo esc_html( $total_images ); ?></strong>
+					</div>
+					<div class="axom-stat-card">
+						<span class="axom-stat-label"><?php esc_html_e( 'Editor Support', 'axom-ai-garima-gallery' ); ?></span>
+						<strong class="axom-stat-value axom-stat-text"><?php esc_html_e( 'Classic & Gutenberg', 'axom-ai-garima-gallery' ); ?></strong>
+					</div>
+				</div>
+
+				<div class="axom-table-card">
+					<div class="axom-table-topbar">
+						<span class="axom-table-title"><?php esc_html_e( 'All Galleries', 'axom-ai-garima-gallery' ); ?></span>
+						<div class="axom-search-box">
+							<span class="dashicons dashicons-search"></span>
+							<input type="search" id="axom-gallery-search" placeholder="<?php esc_attr_e( 'Search galleries...', 'axom-ai-garima-gallery' ); ?>" />
+						</div>
+					</div>
+
+					<table class="axom-premium-table">
+						<thead>
+							<tr>
+								<th><?php esc_html_e( 'Gallery', 'axom-ai-garima-gallery' ); ?></th>
+								<th style="width:120px;"><?php esc_html_e( 'Layout', 'axom-ai-garima-gallery' ); ?></th>
+								<th style="width:100px;"><?php esc_html_e( 'Images', 'axom-ai-garima-gallery' ); ?></th>
+								<th style="width:310px;"><?php esc_html_e( 'Shortcode', 'axom-ai-garima-gallery' ); ?></th>
+								<th style="width:150px;text-align:right;"><?php esc_html_e( 'Actions', 'axom-ai-garima-gallery' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $galleries as $gallery ) :
+								$edit_url  = admin_url( 'admin.php?page=axom-garima-gallery-edit&id=' . absint( $gallery->id ) );
+								$shortcode = '[axom_garima_gallery id="' . absint( $gallery->id ) . '"]';
+								$cover_url = ! empty( $gallery->cover_attachment_id ) ? wp_get_attachment_image_url( $gallery->cover_attachment_id, 'thumbnail' ) : '';
+								?>
+								<tr data-gallery-id="<?php echo esc_attr( $gallery->id ); ?>" data-title="<?php echo esc_attr( strtolower( $gallery->title ) ); ?>">
+									<td>
+										<div class="axom-gallery-cell">
+											<a href="<?php echo esc_url( $edit_url ); ?>" class="axom-thumb-box">
+												<?php if ( $cover_url ) : ?>
+													<img src="<?php echo esc_url( $cover_url ); ?>" alt="" />
+												<?php else : ?>
+													<span class="dashicons dashicons-format-image"></span>
+												<?php endif; ?>
+											</a>
+											<div class="axom-gallery-meta">
+												<a href="<?php echo esc_url( $edit_url ); ?>" class="axom-gallery-name">
+													<?php echo esc_html( $gallery->title ); ?>
+												</a>
+												<span class="axom-gallery-id">ID #<?php echo esc_html( $gallery->id ); ?> &middot; <?php echo esc_html( $gallery->columns_desktop ); ?> <?php esc_html_e( 'cols', 'axom-ai-garima-gallery' ); ?></span>
+											</div>
+										</div>
+									</td>
+									<td>
+										<span class="axom-badge axom-badge-<?php echo esc_attr( $gallery->layout ); ?>"><?php echo esc_html( ucfirst( $gallery->layout ) ); ?></span>
+									</td>
+									<td>
+										<span class="axom-count-pill"><?php echo esc_html( $gallery->item_count ); ?></span>
+									</td>
+									<td>
+										<div class="axom-shortcode-box">
+											<code><?php echo esc_html( $shortcode ); ?></code>
+											<button type="button" class="axom-copy-btn" data-copy="<?php echo esc_attr( $shortcode ); ?>">
+												<?php esc_html_e( 'Copy', 'axom-ai-garima-gallery' ); ?>
+											</button>
+										</div>
+									</td>
+									<td style="text-align:right;">
+										<div class="axom-row-actions">
+											<a href="<?php echo esc_url( $edit_url ); ?>" class="button button-small axom-btn-ghost"><?php esc_html_e( 'Edit', 'axom-ai-garima-gallery' ); ?></a>
+											<?php if ( current_user_can( 'delete_posts' ) ) : ?>
+												<button type="button" class="button button-small axom-btn-danger axom-delete-gallery" data-id="<?php echo esc_attr( $gallery->id ); ?>">
+													<?php esc_html_e( 'Delete', 'axom-ai-garima-gallery' ); ?>
+												</button>
+											<?php endif; ?>
+										</div>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render Add / Edit Gallery builder page.
+	 */
+	public static function render_edit_page() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'You do not have permission to edit galleries.', 'axom-ai-garima-gallery' ) );
+		}
+
+		$gallery_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		$defaults   = Axom_Garima_Settings::get_all();
+		$gallery    = $gallery_id ? Axom_Garima_DB::get_gallery( $gallery_id ) : null;
+		$items      = $gallery_id ? Axom_Garima_DB::get_gallery_items( $gallery_id ) : array();
+
+		$title           = $gallery ? $gallery->title : '';
+		$layout          = $gallery ? $gallery->layout : $defaults['default_layout'];
+		$columns_desktop = $gallery ? $gallery->columns_desktop : $defaults['default_columns'];
+		$columns_tablet  = $gallery ? $gallery->columns_tablet : 2;
+		$columns_mobile  = $gallery ? $gallery->columns_mobile : 1;
+		$gap             = $gallery ? $gallery->gap : $defaults['default_gap'];
+		$image_size      = $gallery ? $gallery->image_size : $defaults['default_image_size'];
+		$enable_lightbox = $gallery ? $gallery->enable_lightbox : $defaults['enable_lightbox'];
+		$show_caption    = $gallery ? $gallery->show_caption : 1;
+		$hover_effect    = $gallery ? $gallery->hover_effect : 'zoom';
+
+		$image_sizes   = get_intermediate_image_sizes();
+		$image_sizes[] = 'full';
+		?>
+		<div class="wrap axom-garima-wrap">
+			<div class="axom-garima-header">
+				<div>
+					<h1><?php echo $gallery_id ? esc_html__( 'Edit Gallery', 'axom-ai-garima-gallery' ) : esc_html__( 'Add New Gallery', 'axom-ai-garima-gallery' ); ?></h1>
+				</div>
+				<div>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=axom-garima-gallery' ) ); ?>" class="button button-secondary">
+						&larr; <?php esc_html_e( 'All Galleries', 'axom-ai-garima-gallery' ); ?>
+					</a>
+				</div>
+			</div>
+
+			<div id="axom-garima-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<form id="axom-garima-builder-form">
+				<input type="hidden" name="gallery_id" id="axom-gallery-id" value="<?php echo esc_attr( $gallery_id ); ?>" />
+
+				<div class="axom-builder-grid">
+					<!-- Main Left Column -->
+					<div class="axom-builder-main">
+						<div class="axom-garima-card">
+							<label for="axom-gallery-title" class="axom-field-label"><?php esc_html_e( 'Gallery Title', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="text" id="axom-gallery-title" name="title" value="<?php echo esc_attr( $title ); ?>" placeholder="<?php esc_attr_e( 'e.g. Annual Sports Day 2026', 'axom-ai-garima-gallery' ); ?>" class="large-text axom-title-input" required />
+						</div>
+
+						<div class="axom-garima-card">
+							<div class="axom-toolbar">
+								<div>
+									<h2><?php esc_html_e( 'Gallery Images', 'axom-ai-garima-gallery' ); ?></h2>
+									<span class="description"><?php esc_html_e( 'Drag & drop images to reorder. Click the pencil icon to edit title, caption, alt text, or custom link.', 'axom-ai-garima-gallery' ); ?></span>
+								</div>
+								<div class="axom-toolbar-actions">
+									<button type="button" id="axom-add-images-btn" class="button button-primary">
+										<span class="dashicons dashicons-plus-alt2"></span> <?php esc_html_e( 'Add Images', 'axom-ai-garima-gallery' ); ?>
+									</button>
+									<button type="button" id="axom-clear-images-btn" class="button button-secondary">
+										<?php esc_html_e( 'Clear All', 'axom-ai-garima-gallery' ); ?>
+									</button>
+								</div>
+							</div>
+
+							<div id="axom-items-container" class="axom-items-grid">
+								<?php if ( ! empty( $items ) ) :
+									foreach ( $items as $item ) :
+										$thumb = wp_get_attachment_image_url( $item->attachment_id, 'medium' );
+										if ( ! $thumb ) {
+											$thumb = wp_get_attachment_url( $item->attachment_id );
+										}
+										if ( ! $thumb ) {
+											continue;
+										}
+										?>
+										<div class="axom-item-card"
+											data-attachment-id="<?php echo esc_attr( $item->attachment_id ); ?>"
+											data-title="<?php echo esc_attr( $item->title ); ?>"
+											data-caption="<?php echo esc_attr( $item->caption ); ?>"
+											data-alt="<?php echo esc_attr( $item->alt_text ); ?>"
+											data-link="<?php echo esc_attr( $item->custom_link ); ?>">
+											<img src="<?php echo esc_url( $thumb ); ?>" alt="" />
+											<div class="axom-item-overlay">
+												<button type="button" class="axom-item-edit" title="<?php esc_attr_e( 'Edit Details', 'axom-ai-garima-gallery' ); ?>"><span class="dashicons dashicons-edit"></span></button>
+												<button type="button" class="axom-item-remove" title="<?php esc_attr_e( 'Remove', 'axom-ai-garima-gallery' ); ?>"><span class="dashicons dashicons-trash"></span></button>
+											</div>
+											<?php if ( ! empty( $item->title ) ) : ?>
+												<div class="axom-item-label"><?php echo esc_html( $item->title ); ?></div>
+											<?php endif; ?>
+										</div>
+									<?php endforeach;
+								endif; ?>
+							</div>
+							<p id="axom-no-items-msg" class="axom-no-items" <?php echo ! empty( $items ) ? 'style="display:none;"' : ''; ?>>
+								<?php esc_html_e( 'No images added yet. Click "Add Images" to choose photos from the WordPress Media Library.', 'axom-ai-garima-gallery' ); ?>
+							</p>
+						</div>
+					</div>
+
+					<!-- Sidebar Settings Column -->
+					<div class="axom-builder-sidebar">
+						<div class="axom-garima-card">
+							<h2><?php esc_html_e( 'Publish & Shortcode', 'axom-ai-garima-gallery' ); ?></h2>
+							<?php if ( $gallery_id ) : ?>
+								<div class="axom-shortcode-box" style="margin-bottom:14px;">
+									<code>[axom_garima_gallery id="<?php echo esc_attr( $gallery_id ); ?>"]</code>
+									<button type="button" class="button button-small axom-copy-btn" data-copy='[axom_garima_gallery id="<?php echo esc_attr( $gallery_id ); ?>"]'>
+										<?php esc_html_e( 'Copy', 'axom-ai-garima-gallery' ); ?>
+									</button>
+								</div>
+							<?php endif; ?>
+							<button type="submit" id="axom-save-gallery-btn" class="button button-primary button-large" style="width:100%;">
+								<?php esc_html_e( 'Save Gallery', 'axom-ai-garima-gallery' ); ?>
+							</button>
+						</div>
+
+						<div class="axom-garima-card">
+							<h2><?php esc_html_e( 'Layout & Display', 'axom-ai-garima-gallery' ); ?></h2>
+
+							<div class="axom-sidebar-field">
+								<label for="axom-layout"><?php esc_html_e( 'Layout Type', 'axom-ai-garima-gallery' ); ?></label>
+								<select id="axom-layout" name="layout">
+									<option value="grid" <?php selected( $layout, 'grid' ); ?>><?php esc_html_e( 'Grid', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="masonry" <?php selected( $layout, 'masonry' ); ?>><?php esc_html_e( 'Masonry', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="slider" <?php selected( $layout, 'slider' ); ?>><?php esc_html_e( 'Slider / Carousel', 'axom-ai-garima-gallery' ); ?></option>
+								</select>
+							</div>
+
+							<div class="axom-sidebar-row">
+								<div class="axom-sidebar-field">
+									<label for="axom-col-desktop"><?php esc_html_e( 'Desktop Cols', 'axom-ai-garima-gallery' ); ?></label>
+									<input type="number" id="axom-col-desktop" name="columns_desktop" min="1" max="6" value="<?php echo esc_attr( $columns_desktop ); ?>" />
+								</div>
+								<div class="axom-sidebar-field">
+									<label for="axom-col-tablet"><?php esc_html_e( 'Tablet Cols', 'axom-ai-garima-gallery' ); ?></label>
+									<input type="number" id="axom-col-tablet" name="columns_tablet" min="1" max="4" value="<?php echo esc_attr( $columns_tablet ); ?>" />
+								</div>
+								<div class="axom-sidebar-field">
+									<label for="axom-col-mobile"><?php esc_html_e( 'Mobile Cols', 'axom-ai-garima-gallery' ); ?></label>
+									<input type="number" id="axom-col-mobile" name="columns_mobile" min="1" max="2" value="<?php echo esc_attr( $columns_mobile ); ?>" />
+								</div>
+							</div>
+
+							<div class="axom-sidebar-row">
+								<div class="axom-sidebar-field">
+									<label for="axom-gap"><?php esc_html_e( 'Gap (px)', 'axom-ai-garima-gallery' ); ?></label>
+									<input type="number" id="axom-gap" name="gap" min="0" max="60" value="<?php echo esc_attr( $gap ); ?>" />
+								</div>
+								<div class="axom-sidebar-field">
+									<label for="axom-image-size"><?php esc_html_e( 'Image Size', 'axom-ai-garima-gallery' ); ?></label>
+									<select id="axom-image-size" name="image_size">
+										<?php foreach ( array_unique( $image_sizes ) as $size ) : ?>
+											<option value="<?php echo esc_attr( $size ); ?>" <?php selected( $image_size, $size ); ?>>
+												<?php echo esc_html( ucwords( str_replace( array( '-', '_' ), ' ', $size ) ) ); ?>
+											</option>
+										<?php endforeach; ?>
+									</select>
+								</div>
+							</div>
+
+							<div class="axom-sidebar-field">
+								<label for="axom-hover-effect"><?php esc_html_e( 'Hover Effect', 'axom-ai-garima-gallery' ); ?></label>
+								<select id="axom-hover-effect" name="hover_effect">
+									<option value="zoom" <?php selected( $hover_effect, 'zoom' ); ?>><?php esc_html_e( 'Smooth Zoom', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="lift" <?php selected( $hover_effect, 'lift' ); ?>><?php esc_html_e( 'Card Lift', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="fade" <?php selected( $hover_effect, 'fade' ); ?>><?php esc_html_e( 'Soft Fade', 'axom-ai-garima-gallery' ); ?></option>
+									<option value="none" <?php selected( $hover_effect, 'none' ); ?>><?php esc_html_e( 'None', 'axom-ai-garima-gallery' ); ?></option>
+								</select>
+							</div>
+
+							<div class="axom-sidebar-field">
+								<label>
+									<input type="checkbox" name="enable_lightbox" value="1" <?php checked( $enable_lightbox, 1 ); ?> />
+									<?php esc_html_e( 'Enable Lightbox', 'axom-ai-garima-gallery' ); ?>
+								</label>
+							</div>
+
+							<div class="axom-sidebar-field">
+								<label>
+									<input type="checkbox" name="show_caption" value="1" <?php checked( $show_caption, 1 ); ?> />
+									<?php esc_html_e( 'Show Image Captions', 'axom-ai-garima-gallery' ); ?>
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+			</form>
+
+			<!-- Image Metadata Modal -->
+			<div id="axom-item-modal" class="axom-modal" style="display:none;">
+				<div class="axom-modal-content">
+					<div class="axom-modal-header">
+						<h3><?php esc_html_e( 'Edit Image Details', 'axom-ai-garima-gallery' ); ?></h3>
+						<button type="button" class="axom-modal-close">&times;</button>
+					</div>
+					<div class="axom-modal-body">
+						<div class="axom-sidebar-field">
+							<label for="axom-modal-title"><?php esc_html_e( 'Title', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="text" id="axom-modal-title" class="large-text" />
+						</div>
+						<div class="axom-sidebar-field">
+							<label for="axom-modal-alt"><?php esc_html_e( 'Alt Text', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="text" id="axom-modal-alt" class="large-text" />
+						</div>
+						<div class="axom-sidebar-field">
+							<label for="axom-modal-caption"><?php esc_html_e( 'Caption', 'axom-ai-garima-gallery' ); ?></label>
+							<textarea id="axom-modal-caption" rows="3" class="large-text"></textarea>
+						</div>
+						<div class="axom-sidebar-field">
+							<label for="axom-modal-link"><?php esc_html_e( 'Custom Link (used when lightbox is off)', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="url" id="axom-modal-link" class="large-text" placeholder="https://" />
+						</div>
+					</div>
+					<div class="axom-modal-footer">
+						<button type="button" class="button button-secondary axom-modal-close"><?php esc_html_e( 'Cancel', 'axom-ai-garima-gallery' ); ?></button>
+						<button type="button" id="axom-modal-apply" class="button button-primary"><?php esc_html_e( 'Apply Changes', 'axom-ai-garima-gallery' ); ?></button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * AJAX: Save gallery and items to custom DB tables.
+	 */
+	public static function ajax_save_gallery() {
+		check_ajax_referer( 'axom_garima_save_gallery', 'nonce' );
+
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'axom-ai-garima-gallery' ) ), 403 );
+		}
+
+		$raw_gallery = isset( $_POST['gallery'] ) ? wp_unslash( $_POST['gallery'] ) : array();
+		$raw_items   = isset( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : array();
+
+		if ( ! is_array( $raw_gallery ) || empty( $raw_gallery['title'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter a gallery title.', 'axom-ai-garima-gallery' ) ) );
+		}
+
+		$saved_id = Axom_Garima_DB::save_gallery( $raw_gallery, is_array( $raw_items ) ? $raw_items : array() );
+
+		if ( ! $saved_id ) {
+			wp_send_json_error( array( 'message' => __( 'Failed to save gallery to database.', 'axom-ai-garima-gallery' ) ) );
+		}
+
+		wp_send_json_success(
+			array(
+				'id'      => $saved_id,
+				'message' => __( 'Gallery saved successfully!', 'axom-ai-garima-gallery' ),
+				'editUrl' => admin_url( 'admin.php?page=axom-garima-gallery-edit&id=' . $saved_id ),
+			)
+		);
+	}
+
+	/**
+	 * AJAX: Delete gallery from custom DB tables.
+	 */
+	public static function ajax_delete_gallery() {
+		check_ajax_referer( 'axom_garima_delete_gallery', 'nonce' );
+
+		if ( ! current_user_can( 'delete_posts' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'axom-ai-garima-gallery' ) ), 403 );
+		}
+
+		$gallery_id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		if ( ! $gallery_id || ! Axom_Garima_DB::delete_gallery( $gallery_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Failed to delete gallery.', 'axom-ai-garima-gallery' ) ) );
+		}
+
+		wp_send_json_success( array( 'message' => __( 'Gallery deleted.', 'axom-ai-garima-gallery' ) ) );
+	}
+
+	/**
+	 * Classic Editor: Add "Add Garima Gallery" button above editor.
+	 *
+	 * @param string $editor_id Editor ID.
+	 */
+	public static function add_classic_editor_button( $editor_id ) {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+		echo '<button type="button" class="button axom-classic-insert-btn" data-editor="' . esc_attr( $editor_id ) . '">
+			<span class="dashicons dashicons-format-gallery" style="vertical-align:text-top;margin-right:4px;"></span>' .
+			esc_html__( 'Add Garima Gallery', 'axom-ai-garima-gallery' ) .
+		'</button>';
+	}
+
+	/**
+	 * Classic Editor: Render gallery picker modal in admin footer.
+	 */
+	public static function render_classic_editor_modal() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! in_array( $screen->base, array( 'post', 'post-new' ), true ) ) {
+			return;
+		}
+
+		$galleries = Axom_Garima_DB::get_galleries();
+		?>
+		<div id="axom-classic-modal" class="axom-modal" style="display:none;">
+			<div class="axom-modal-content">
+				<div class="axom-modal-header">
+					<h3><?php esc_html_e( 'Insert Axom AI Garima Gallery', 'axom-ai-garima-gallery' ); ?></h3>
+					<button type="button" class="axom-modal-close">&times;</button>
+				</div>
+				<div class="axom-modal-body">
+					<?php if ( empty( $galleries ) ) : ?>
+						<p><?php esc_html_e( 'No galleries found. Please create one first under Garima Gallery > Add New Gallery.', 'axom-ai-garima-gallery' ); ?></p>
+					<?php else : ?>
+						<div class="axom-sidebar-field">
+							<label for="axom-classic-gallery-select"><?php esc_html_e( 'Select Gallery', 'axom-ai-garima-gallery' ); ?></label>
+							<select id="axom-classic-gallery-select" class="widefat">
+								<?php foreach ( $galleries as $g ) : ?>
+									<option value="<?php echo esc_attr( $g->id ); ?>">
+										<?php echo esc_html( sprintf( '#%d — %s (%s, %d images)', $g->id, $g->title, ucfirst( $g->layout ), $g->item_count ) ); ?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+					<?php endif; ?>
+				</div>
+				<div class="axom-modal-footer">
+					<button type="button" class="button button-secondary axom-modal-close"><?php esc_html_e( 'Cancel', 'axom-ai-garima-gallery' ); ?></button>
+					<?php if ( ! empty( $galleries ) ) : ?>
+						<button type="button" id="axom-classic-insert-confirm" class="button button-primary"><?php esc_html_e( 'Insert Gallery', 'axom-ai-garima-gallery' ); ?></button>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+}
