@@ -15,7 +15,9 @@
 	}
 
 	function toggleEmptyState() {
-		if ($('#axom-items-container .axom-item-card').length > 0) {
+		var count = $('#axom-items-container .axom-item-card').length;
+		$('#axom-items-count').text(count);
+		if (count > 0) {
 			$('#axom-no-items-msg').hide();
 		} else {
 			$('#axom-no-items-msg').show();
@@ -76,6 +78,7 @@
 						'data-alt="' + escapeAttr(alt) + '" ' +
 						'data-link="">' +
 						'<img src="' + escapeAttr(thumb) + '" alt="" />' +
+						'<span class="axom-drag-handle" title="Drag to reorder"><span class="dashicons dashicons-move"></span></span>' +
 						'<div class="axom-item-overlay">' +
 						'<button type="button" class="axom-item-edit" title="Edit Details"><span class="dashicons dashicons-edit"></span></button>' +
 						'<button type="button" class="axom-item-remove" title="Remove"><span class="dashicons dashicons-trash"></span></button>' +
@@ -248,6 +251,14 @@
 			setTimeout(function () {
 				$btn.text(orig);
 			}, 1500);
+		});
+
+		// Visual layout picker cards.
+		$(document).on('click', '.axom-layout-opt', function () {
+			var layout = $(this).attr('data-layout');
+			$('.axom-layout-opt').removeClass('is-active');
+			$(this).addClass('is-active');
+			$('#axom-layout').val(layout);
 		});
 
 		// Client-side search filter on All Galleries table.
