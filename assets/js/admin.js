@@ -261,6 +261,85 @@
 			$('#axom-layout').val(layout);
 		});
 
+		// Enhance select.axom-input into sleek custom dropdowns.
+		$('select.axom-input').each(function () {
+			var $select = $(this);
+			if ($select.data('axom-enhanced')) {
+				return;
+			}
+			$select.data('axom-enhanced', true).hide();
+
+			var maxWidth = $select.css('max-width');
+			var $wrap = $('<div class="axom-dropdown"></div>');
+			if (maxWidth && maxWidth !== 'none') {
+				$wrap.css('max-width', maxWidth);
+			}
+
+			var selectedText = $select.find('option:selected').text().trim();
+			var $trigger = $(
+				'<button type="button" class="axom-dropdown-trigger">' +
+				'<span class="axom-dropdown-label"></span>' +
+				'<svg class="axom-dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+				'</button>'
+			);
+			$trigger.find('.axom-dropdown-label').text(selectedText);
+
+			var $menu = $('<div class="axom-dropdown-menu"></div>');
+			$select.find('option').each(function () {
+				var $opt = $(this);
+				var val = $opt.val();
+				var text = $opt.text().trim();
+				var isSel = $opt.is(':selected');
+				var $item = $(
+					'<div class="axom-dropdown-item' + (isSel ? ' is-selected' : '') + '">' +
+					'<span class="axom-dropdown-item-text"></span>' +
+					'<svg class="axom-dropdown-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+					'</div>'
+				);
+				$item.attr('data-value', val);
+				$item.find('.axom-dropdown-item-text').text(text);
+				$menu.append($item);
+			});
+
+			$wrap.append($trigger).append($menu);
+			$select.after($wrap);
+		});
+
+		$(document).on('click', '.axom-dropdown-trigger', function (e) {
+			e.stopPropagation();
+			var $dd = $(this).closest('.axom-dropdown');
+			var wasOpen = $dd.hasClass('is-open');
+			$('.axom-dropdown').removeClass('is-open');
+			if (!wasOpen) {
+				$dd.addClass('is-open');
+			}
+		});
+
+		$(document).on('click', '.axom-dropdown-item', function (e) {
+			e.stopPropagation();
+			var $item = $(this);
+			var $dd = $item.closest('.axom-dropdown');
+			var $select = $dd.prev('select.axom-input');
+			var val = $item.attr('data-value');
+			var text = $item.find('.axom-dropdown-item-text').text();
+
+			$select.val(val).trigger('change');
+			$dd.find('.axom-dropdown-label').text(text);
+			$dd.find('.axom-dropdown-item').removeClass('is-selected');
+			$item.addClass('is-selected');
+			$dd.removeClass('is-open');
+		});
+
+		$(document).on('click', function () {
+			$('.axom-dropdown').removeClass('is-open');
+		});
+
+		$(document).on('keydown', function (e) {
+			if (e.key === 'Escape') {
+				$('.axom-dropdown').removeClass('is-open');
+			}
+		});
+
 		// Client-side search filter on All Galleries table.
 		$(document).on('input', '#axom-gallery-search', function () {
 			var q = $(this).val().toLowerCase().trim();
