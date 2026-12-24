@@ -113,12 +113,14 @@ class Axom_Garima_Settings {
 		<div class="wrap axom-garima-wrap">
 			<div class="axom-garima-header">
 				<div>
-					<h1><?php esc_html_e( 'Axom AI Garima Gallery — Settings', 'axom-ai-garima-gallery' ); ?></h1>
-					<p class="description"><?php esc_html_e( 'Configure global defaults, lightbox behavior, performance options, and database settings.', 'axom-ai-garima-gallery' ); ?></p>
+					<h1><?php esc_html_e( 'Gallery Settings', 'axom-ai-garima-gallery' ); ?></h1>
+					<p class="axom-subtitle"><?php esc_html_e( 'Configure global defaults, lightbox behavior, performance options, and database cleanup.', 'axom-ai-garima-gallery' ); ?></p>
 				</div>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=axom-garima-gallery' ) ); ?>" class="button button-secondary">
-					<?php esc_html_e( 'Back to All Galleries', 'axom-ai-garima-gallery' ); ?>
-				</a>
+				<div class="axom-header-actions">
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=axom-garima-gallery' ) ); ?>" class="button axom-btn-ghost">
+						&larr; <?php esc_html_e( 'All Galleries', 'axom-ai-garima-gallery' ); ?>
+					</a>
+				</div>
 			</div>
 
 			<?php settings_errors(); ?>
@@ -126,112 +128,146 @@ class Axom_Garima_Settings {
 			<form method="post" action="options.php" class="axom-garima-settings-form">
 				<?php settings_fields( 'axom_garima_settings_group' ); ?>
 
+				<!-- Card 1: Default Gallery Settings -->
 				<div class="axom-garima-card">
-					<h2><?php esc_html_e( 'Default Gallery Settings', 'axom-ai-garima-gallery' ); ?></h2>
-					<table class="form-table">
-						<tr>
-							<th scope="row"><label for="axom-default-layout"><?php esc_html_e( 'Default Layout', 'axom-ai-garima-gallery' ); ?></label></th>
-							<td>
-								<select id="axom-default-layout" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_layout]" class="axom-input" style="max-width:260px;">
-									<option value="grid" <?php selected( $settings['default_layout'], 'grid' ); ?>><?php esc_html_e( 'Grid', 'axom-ai-garima-gallery' ); ?></option>
-									<option value="masonry" <?php selected( $settings['default_layout'], 'masonry' ); ?>><?php esc_html_e( 'Masonry', 'axom-ai-garima-gallery' ); ?></option>
-									<option value="slider" <?php selected( $settings['default_layout'], 'slider' ); ?>><?php esc_html_e( 'Slider / Carousel', 'axom-ai-garima-gallery' ); ?></option>
-								</select>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="axom-default-columns"><?php esc_html_e( 'Default Desktop Columns', 'axom-ai-garima-gallery' ); ?></label></th>
-							<td>
-								<input type="number" id="axom-default-columns" min="1" max="6" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_columns]" value="<?php echo esc_attr( $settings['default_columns'] ); ?>" class="small-text" />
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="axom-default-gap"><?php esc_html_e( 'Default Image Gap (px)', 'axom-ai-garima-gallery' ); ?></label></th>
-							<td>
-								<input type="number" id="axom-default-gap" min="0" max="60" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_gap]" value="<?php echo esc_attr( $settings['default_gap'] ); ?>" class="small-text" />
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="axom-default-size"><?php esc_html_e( 'Default Image Size', 'axom-ai-garima-gallery' ); ?></label></th>
-							<td>
-								<select id="axom-default-size" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_image_size]" class="axom-input" style="max-width:260px;">
-									<?php foreach ( array_unique( $image_sizes ) as $size ) : ?>
-										<option value="<?php echo esc_attr( $size ); ?>" <?php selected( $settings['default_image_size'], $size ); ?>>
-											<?php echo esc_html( ucwords( str_replace( array( '-', '_' ), ' ', $size ) ) ); ?>
-										</option>
-									<?php endforeach; ?>
-								</select>
-							</td>
-						</tr>
-					</table>
+					<div class="axom-card-head">
+						<h2><?php esc_html_e( 'Default Gallery Settings', 'axom-ai-garima-gallery' ); ?></h2>
+						<span class="axom-subtitle"><?php esc_html_e( 'Pre-filled defaults applied whenever you create a new gallery.', 'axom-ai-garima-gallery' ); ?></span>
+					</div>
+
+					<div class="axom-controls-row axom-settings-row-4">
+						<div class="axom-sidebar-field">
+							<label for="axom-default-layout"><?php esc_html_e( 'Default Layout', 'axom-ai-garima-gallery' ); ?></label>
+							<select id="axom-default-layout" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_layout]" class="axom-input">
+								<option value="grid" <?php selected( $settings['default_layout'], 'grid' ); ?>><?php esc_html_e( 'Grid', 'axom-ai-garima-gallery' ); ?></option>
+								<option value="masonry" <?php selected( $settings['default_layout'], 'masonry' ); ?>><?php esc_html_e( 'Masonry', 'axom-ai-garima-gallery' ); ?></option>
+								<option value="slider" <?php selected( $settings['default_layout'], 'slider' ); ?>><?php esc_html_e( 'Slider / Carousel', 'axom-ai-garima-gallery' ); ?></option>
+							</select>
+						</div>
+
+						<div class="axom-sidebar-field">
+							<label for="axom-default-columns"><?php esc_html_e( 'Default Desktop Cols', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="number" id="axom-default-columns" min="1" max="6" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_columns]" value="<?php echo esc_attr( $settings['default_columns'] ); ?>" class="axom-input" />
+						</div>
+
+						<div class="axom-sidebar-field">
+							<label for="axom-default-gap"><?php esc_html_e( 'Default Gap (px)', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="number" id="axom-default-gap" min="0" max="60" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_gap]" value="<?php echo esc_attr( $settings['default_gap'] ); ?>" class="axom-input" />
+						</div>
+
+						<div class="axom-sidebar-field">
+							<label for="axom-default-size"><?php esc_html_e( 'Default Image Size', 'axom-ai-garima-gallery' ); ?></label>
+							<select id="axom-default-size" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_image_size]" class="axom-input">
+								<?php foreach ( array_unique( $image_sizes ) as $size ) : ?>
+									<option value="<?php echo esc_attr( $size ); ?>" <?php selected( $settings['default_image_size'], $size ); ?>>
+										<?php echo esc_html( ucwords( str_replace( array( '-', '_' ), ' ', $size ) ) ); ?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+					</div>
 				</div>
 
+				<!-- Card 2: Lightbox & Performance -->
 				<div class="axom-garima-card">
-					<h2><?php esc_html_e( 'Lightbox & Performance', 'axom-ai-garima-gallery' ); ?></h2>
-					<table class="form-table">
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Enable Lightbox by Default', 'axom-ai-garima-gallery' ); ?></th>
-							<td>
-								<label>
-									<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[enable_lightbox]" value="1" <?php checked( $settings['enable_lightbox'], 1 ); ?> />
-									<?php esc_html_e( 'Open full-size images in the responsive built-in lightbox.', 'axom-ai-garima-gallery' ); ?>
-								</label>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Lightbox Captions', 'axom-ai-garima-gallery' ); ?></th>
-							<td>
-								<label>
-									<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[lightbox_show_caption]" value="1" <?php checked( $settings['lightbox_show_caption'], 1 ); ?> />
-									<?php esc_html_e( 'Show image title and caption inside the lightbox.', 'axom-ai-garima-gallery' ); ?>
-								</label>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Lightbox Counter', 'axom-ai-garima-gallery' ); ?></th>
-							<td>
-								<label>
-									<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[lightbox_show_counter]" value="1" <?php checked( $settings['lightbox_show_counter'], 1 ); ?> />
-									<?php esc_html_e( 'Display image index counter (e.g., 1 / 12).', 'axom-ai-garima-gallery' ); ?>
-								</label>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Native Lazy Loading', 'axom-ai-garima-gallery' ); ?></th>
-							<td>
-								<label>
-									<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[enable_lazyload]" value="1" <?php checked( $settings['enable_lazyload'], 1 ); ?> />
-									<?php esc_html_e( 'Add loading="lazy" to gallery images for faster page loads.', 'axom-ai-garima-gallery' ); ?>
-								</label>
-							</td>
-						</tr>
-					</table>
+					<div class="axom-card-head">
+						<h2><?php esc_html_e( 'Lightbox & Performance', 'axom-ai-garima-gallery' ); ?></h2>
+						<span class="axom-subtitle"><?php esc_html_e( 'Control popup lightbox behavior and image loading performance across all galleries.', 'axom-ai-garima-gallery' ); ?></span>
+					</div>
+
+					<div class="axom-toggles-grid axom-settings-toggles">
+						<div class="axom-toggle-box">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Enable Lightbox by Default', 'axom-ai-garima-gallery' ); ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Open full-size images in the built-in responsive lightbox', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[enable_lightbox]" value="1" <?php checked( $settings['enable_lightbox'], 1 ); ?> />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+
+						<div class="axom-toggle-box">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Lightbox Captions', 'axom-ai-garima-gallery' ); ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Show image title and caption inside the lightbox', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[lightbox_show_caption]" value="1" <?php checked( $settings['lightbox_show_caption'], 1 ); ?> />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+
+						<div class="axom-toggle-box">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Lightbox Counter', 'axom-ai-garima-gallery' ); ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Display image index counter (e.g., 1 / 12)', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[lightbox_show_counter]" value="1" <?php checked( $settings['lightbox_show_counter'], 1 ); ?> />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+
+						<div class="axom-toggle-box">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Native Lazy Loading', 'axom-ai-garima-gallery' ); ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Add loading="lazy" to gallery images for faster page loads', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[enable_lazyload]" value="1" <?php checked( $settings['enable_lazyload'], 1 ); ?> />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+					</div>
 				</div>
 
+				<!-- Card 3: Custom CSS & Database -->
 				<div class="axom-garima-card">
-					<h2><?php esc_html_e( 'Custom CSS & Database', 'axom-ai-garima-gallery' ); ?></h2>
-					<table class="form-table">
-						<tr>
-							<th scope="row"><label for="axom-custom-css"><?php esc_html_e( 'Custom CSS', 'axom-ai-garima-gallery' ); ?></label></th>
-							<td>
-								<textarea id="axom-custom-css" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[custom_css]" rows="6" class="large-text code"><?php echo esc_textarea( $settings['custom_css'] ); ?></textarea>
-								<p class="description"><?php esc_html_e( 'Optional CSS applied to all Axom AI Garima Gallery containers.', 'axom-ai-garima-gallery' ); ?></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Database Tables', 'axom-ai-garima-gallery' ); ?></th>
-							<td>
-								<p><code><?php echo esc_html( Axom_Garima_DB::galleries_table() ); ?></code> &amp; <code><?php echo esc_html( Axom_Garima_DB::items_table() ); ?></code></p>
-								<label style="display:inline-block;margin-top:8px;">
-									<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[delete_data_on_uninstall]" value="1" <?php checked( $settings['delete_data_on_uninstall'], 1 ); ?> />
-									<?php esc_html_e( 'Remove custom database tables and settings if plugin is deleted.', 'axom-ai-garima-gallery' ); ?>
-								</label>
-							</td>
-						</tr>
-					</table>
+					<div class="axom-card-head">
+						<h2><?php esc_html_e( 'Custom CSS & Database', 'axom-ai-garima-gallery' ); ?></h2>
+						<span class="axom-subtitle"><?php esc_html_e( 'Add custom styling and manage custom database table retention.', 'axom-ai-garima-gallery' ); ?></span>
+					</div>
+
+					<div class="axom-display-section">
+						<label for="axom-custom-css" class="axom-field-label"><?php esc_html_e( 'Custom CSS', 'axom-ai-garima-gallery' ); ?></label>
+						<textarea id="axom-custom-css" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[custom_css]" rows="5" class="axom-textarea" placeholder=".axom-garima-gallery .axom-garima-item { border-radius: 12px; }"><?php echo esc_textarea( $settings['custom_css'] ); ?></textarea>
+						<small class="axom-toggle-desc" style="margin-top:6px;"><?php esc_html_e( 'Optional CSS applied to all Axom AI Garima Gallery containers on the frontend.', 'axom-ai-garima-gallery' ); ?></small>
+					</div>
+
+					<div class="axom-db-panel">
+						<div class="axom-db-info">
+							<span class="axom-field-label" style="margin-bottom:6px;"><?php esc_html_e( 'Active Custom Database Tables', 'axom-ai-garima-gallery' ); ?></span>
+							<div class="axom-db-badges">
+								<code><?php echo esc_html( Axom_Garima_DB::galleries_table() ); ?></code>
+								<code><?php echo esc_html( Axom_Garima_DB::items_table() ); ?></code>
+							</div>
+						</div>
+
+						<div class="axom-toggle-box" style="margin-top:14px;">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Delete Data on Uninstall', 'axom-ai-garima-gallery' ); ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Remove custom database tables and plugin settings if the plugin is deleted.', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[delete_data_on_uninstall]" value="1" <?php checked( $settings['delete_data_on_uninstall'], 1 ); ?> />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+					</div>
 				</div>
 
-				<?php submit_button( __( 'Save Settings', 'axom-ai-garima-gallery' ) ); ?>
+				<!-- Save Bar -->
+				<div class="axom-garima-card axom-publish-bar">
+					<div class="axom-publish-left">
+						<p class="axom-hint-text" style="margin:0;"><?php esc_html_e( 'Changes take effect immediately after saving.', 'axom-ai-garima-gallery' ); ?></p>
+					</div>
+					<div class="axom-publish-right">
+						<button type="submit" class="button button-primary axom-btn-primary axom-btn-save">
+							<span class="dashicons dashicons-saved"></span> <?php esc_html_e( 'Save Settings', 'axom-ai-garima-gallery' ); ?>
+						</button>
+					</div>
+				</div>
 			</form>
 		</div>
 		<?php
