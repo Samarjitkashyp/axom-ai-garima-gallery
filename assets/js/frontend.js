@@ -119,18 +119,30 @@
 			}
 
 			prev.addEventListener('click', function () {
-				if (track.scrollLeft <= 5) {
-					track.scrollTo({ left: track.scrollWidth - track.clientWidth, behavior: 'smooth' });
+				var items = track.querySelectorAll('.axom-garima-item');
+				var maxScroll = track.scrollWidth - track.clientWidth;
+				if (maxScroll <= 5 && items.length > 1) {
+					track.insertBefore(items[items.length - 1], items[0]);
+					return;
+				}
+				if (track.scrollLeft <= 15) {
+					track.scrollTo({ left: maxScroll, behavior: 'smooth' });
 				} else {
-					track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+					track.scrollTo({ left: Math.max(0, track.scrollLeft - getStep()), behavior: 'smooth' });
 				}
 			});
 
 			next.addEventListener('click', function () {
-				if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 5) {
+				var items = track.querySelectorAll('.axom-garima-item');
+				var maxScroll = track.scrollWidth - track.clientWidth;
+				if (maxScroll <= 5 && items.length > 1) {
+					track.appendChild(items[0]);
+					return;
+				}
+				if ((maxScroll - track.scrollLeft) <= 15) {
 					track.scrollTo({ left: 0, behavior: 'smooth' });
 				} else {
-					track.scrollBy({ left: getStep(), behavior: 'smooth' });
+					track.scrollTo({ left: Math.min(maxScroll, track.scrollLeft + getStep()), behavior: 'smooth' });
 				}
 			});
 		});
