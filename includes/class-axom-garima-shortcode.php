@@ -160,7 +160,8 @@ class Axom_Garima_Shortcode {
 						<a href="<?php echo esc_url( $full_src ); ?>"
 							class="axom-garima-link axom-lightbox-trigger"
 							data-title="<?php echo esc_attr( $item->title ); ?>"
-							data-caption="<?php echo esc_attr( wp_strip_all_tags( $caption ) ); ?>">
+							data-caption="<?php echo esc_attr( wp_strip_all_tags( $caption ) ); ?>"
+							<?php echo ! empty( $item->custom_link ) ? 'data-video-url="' . esc_url( $item->custom_link ) . '"' : ''; ?>>
 							<img src="<?php echo esc_url( $img_src ); ?>" alt="<?php echo esc_attr( $alt ); ?>" <?php echo $lazy_attr; ?> />
 						</a>
 					<?php elseif ( ! empty( $item->custom_link ) ) : ?>
