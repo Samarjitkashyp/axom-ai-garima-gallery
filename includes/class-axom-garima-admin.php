@@ -759,33 +759,39 @@ class Axom_Garima_Admin {
 			</form>
 
 			<!-- Image Metadata Modal -->
-			<div id="axom-item-modal" class="axom-modal" style="display:none;">
+			<div id="axom-item-modal" class="axom-modal">
 				<div class="axom-modal-content">
 					<div class="axom-modal-header">
-						<h3><?php esc_html_e( 'Edit Image Details', 'axom-ai-garima-gallery' ); ?></h3>
-						<button type="button" class="axom-modal-close">&times;</button>
+						<div class="axom-modal-title-wrap">
+							<img id="axom-modal-thumb" src="" alt="" class="axom-modal-thumb" />
+							<div>
+								<h3><?php esc_html_e( 'Edit Image Details', 'axom-ai-garima-gallery' ); ?></h3>
+								<small class="axom-subtitle"><?php esc_html_e( 'Update title, alt text, caption, or custom link', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+						</div>
+						<button type="button" class="axom-modal-close" aria-label="<?php esc_attr_e( 'Close', 'axom-ai-garima-gallery' ); ?>">&times;</button>
 					</div>
 					<div class="axom-modal-body">
 						<div class="axom-sidebar-field">
 							<label for="axom-modal-title"><?php esc_html_e( 'Title', 'axom-ai-garima-gallery' ); ?></label>
-							<input type="text" id="axom-modal-title" class="large-text" />
+							<input type="text" id="axom-modal-title" class="axom-input" />
 						</div>
 						<div class="axom-sidebar-field">
-							<label for="axom-modal-alt"><?php esc_html_e( 'Alt Text', 'axom-ai-garima-gallery' ); ?></label>
-							<input type="text" id="axom-modal-alt" class="large-text" />
+							<label for="axom-modal-alt"><?php esc_html_e( 'Alt Text (SEO)', 'axom-ai-garima-gallery' ); ?></label>
+							<input type="text" id="axom-modal-alt" class="axom-input" placeholder="<?php esc_attr_e( 'Describe this image for accessibility & SEO', 'axom-ai-garima-gallery' ); ?>" />
 						</div>
 						<div class="axom-sidebar-field">
 							<label for="axom-modal-caption"><?php esc_html_e( 'Caption', 'axom-ai-garima-gallery' ); ?></label>
-							<textarea id="axom-modal-caption" rows="3" class="large-text"></textarea>
+							<textarea id="axom-modal-caption" rows="3" class="axom-textarea" placeholder="<?php esc_attr_e( 'Optional caption...', 'axom-ai-garima-gallery' ); ?>"></textarea>
 						</div>
 						<div class="axom-sidebar-field">
 							<label for="axom-modal-link"><?php esc_html_e( 'Custom Link (used when lightbox is off)', 'axom-ai-garima-gallery' ); ?></label>
-							<input type="url" id="axom-modal-link" class="large-text" placeholder="https://" />
+							<input type="url" id="axom-modal-link" class="axom-input" placeholder="https://" />
 						</div>
 					</div>
 					<div class="axom-modal-footer">
-						<button type="button" class="button button-secondary axom-modal-close"><?php esc_html_e( 'Cancel', 'axom-ai-garima-gallery' ); ?></button>
-						<button type="button" id="axom-modal-apply" class="button button-primary"><?php esc_html_e( 'Apply Changes', 'axom-ai-garima-gallery' ); ?></button>
+						<button type="button" class="button axom-btn-ghost axom-modal-close"><?php esc_html_e( 'Cancel', 'axom-ai-garima-gallery' ); ?></button>
+						<button type="button" id="axom-modal-apply" class="button button-primary axom-btn-primary"><?php esc_html_e( 'Apply Changes', 'axom-ai-garima-gallery' ); ?></button>
 					</div>
 				</div>
 			</div>
@@ -869,7 +875,7 @@ class Axom_Garima_Admin {
 
 		$galleries = Axom_Garima_DB::get_galleries();
 		?>
-		<div id="axom-classic-modal" class="axom-modal" style="display:none;">
+		<div id="axom-classic-modal" class="axom-modal">
 			<div class="axom-modal-content">
 				<div class="axom-modal-header">
 					<h3><?php esc_html_e( 'Insert Axom AI Garima Gallery', 'axom-ai-garima-gallery' ); ?></h3>
@@ -892,9 +898,9 @@ class Axom_Garima_Admin {
 					<?php endif; ?>
 				</div>
 				<div class="axom-modal-footer">
-					<button type="button" class="button button-secondary axom-modal-close"><?php esc_html_e( 'Cancel', 'axom-ai-garima-gallery' ); ?></button>
+					<button type="button" class="button axom-btn-ghost axom-modal-close"><?php esc_html_e( 'Cancel', 'axom-ai-garima-gallery' ); ?></button>
 					<?php if ( ! empty( $galleries ) ) : ?>
-						<button type="button" id="axom-classic-insert-confirm" class="button button-primary"><?php esc_html_e( 'Insert Gallery', 'axom-ai-garima-gallery' ); ?></button>
+						<button type="button" id="axom-classic-insert-confirm" class="button button-primary axom-btn-primary"><?php esc_html_e( 'Insert Gallery', 'axom-ai-garima-gallery' ); ?></button>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -911,7 +917,7 @@ class Axom_Garima_Admin {
 			return;
 		}
 		?>
-		<div id="axom-pro-modal" class="axom-modal" style="display:none;">
+		<div id="axom-pro-modal" class="axom-modal">
 			<div class="axom-modal-content" style="max-width:440px;text-align:center;">
 				<div class="axom-modal-header">
 					<h3><?php esc_html_e( 'Pro Feature', 'axom-ai-garima-gallery' ); ?></h3>

@@ -116,11 +116,13 @@
 		// Open image metadata modal.
 		$(document).on('click', '.axom-item-edit', function () {
 			activeEditCard = $(this).closest('.axom-item-card');
+			var thumb = activeEditCard.find('img').attr('src') || '';
+			$('#axom-modal-thumb').attr('src', thumb).toggle(!!thumb);
 			$('#axom-modal-title').val(activeEditCard.attr('data-title') || '');
 			$('#axom-modal-alt').val(activeEditCard.attr('data-alt') || '');
 			$('#axom-modal-caption').val(activeEditCard.attr('data-caption') || '');
 			$('#axom-modal-link').val(activeEditCard.attr('data-link') || '');
-			$('#axom-item-modal').fadeIn(150);
+			$('#axom-item-modal').addClass('is-open');
 		});
 
 		// Apply metadata changes.
@@ -138,14 +140,28 @@
 			if (title) {
 				activeEditCard.append('<div class="axom-item-label">' + escapeAttr(title) + '</div>');
 			}
-			$('#axom-item-modal').fadeOut(150);
+			$('#axom-item-modal').removeClass('is-open');
 			activeEditCard = null;
 		});
 
-		// Close any modal.
+		// Close any modal (button, backdrop, or Escape key).
 		$(document).on('click', '.axom-modal-close', function () {
-			$(this).closest('.axom-modal').fadeOut(150);
+			$(this).closest('.axom-modal').removeClass('is-open');
 			activeEditCard = null;
+		});
+
+		$(document).on('click', '.axom-modal', function (e) {
+			if ($(e.target).hasClass('axom-modal')) {
+				$(this).removeClass('is-open');
+				activeEditCard = null;
+			}
+		});
+
+		$(document).on('keydown', function (e) {
+			if (e.key === 'Escape') {
+				$('.axom-modal.is-open').removeClass('is-open');
+				activeEditCard = null;
+			}
 		});
 
 		// Locked Pro Feature Modal trigger.
@@ -153,7 +169,7 @@
 			e.preventDefault();
 			var featureName = $(this).attr('data-feature') || 'This feature';
 			$('#axom-pro-feature-name').text(featureName);
-			$('#axom-pro-modal').fadeIn(150);
+			$('#axom-pro-modal').addClass('is-open');
 		});
 
 		// Save gallery via AJAX.
@@ -440,7 +456,7 @@
 		// Classic Editor: Open Insert Gallery modal.
 		$(document).on('click', '.axom-classic-insert-btn', function () {
 			activeEditorId = $(this).data('editor') || 'content';
-			$('#axom-classic-modal').fadeIn(150);
+			$('#axom-classic-modal').addClass('is-open');
 		});
 
 		// Classic Editor: Insert shortcode into editor.
@@ -456,7 +472,7 @@
 				var $ta = $('#' + activeEditorId);
 				$ta.val($ta.val() + '\n' + shortcode);
 			}
-			$('#axom-classic-modal').fadeOut(150);
+			$('#axom-classic-modal').removeClass('is-open');
 		});
 	});
 })(jQuery);
