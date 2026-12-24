@@ -385,7 +385,7 @@ class Axom_Garima_Settings {
 								<span class="dashicons dashicons-external axom-plugin-ext"></span>
 							</a>
 
-							<a href="https://github.com/Samarjitkashyp" target="_blank" rel="noopener noreferrer" class="axom-plugin-item">
+							<a href="https://github.com/Samarjitkashyp/axom-ai-garima-gallery-premium" target="_blank" rel="noopener noreferrer" class="axom-plugin-item">
 								<span class="axom-plugin-icon axom-plugin-icon-pro"><span class="dashicons dashicons-star-filled"></span></span>
 								<div class="axom-plugin-info">
 									<strong><?php esc_html_e( 'Axom AI Garima Premium', 'axom-ai-garima-gallery' ); ?></strong>
