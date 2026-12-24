@@ -7,7 +7,6 @@
  * Author:      Samarjit Kashyap
  * Author URI:  https://aiaxom.co.in/
  * Text Domain: axom-ai-garima-gallery
- * Domain Path: /languages
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License:     GPLv2 or later

@@ -342,9 +342,9 @@ class Axom_Garima_Admin {
 			printf(
 				/* translators: 1: start item, 2: end item, 3: total items */
 				esc_html__( 'Showing %1$d–%2$d of %3$d galleries', 'axom-ai-garima-gallery' ),
-				$start,
-				$end,
-				$total
+				absint( $start ),
+				absint( $end ),
+				absint( $total )
 			);
 			?>
 		</span>
@@ -402,6 +402,7 @@ class Axom_Garima_Admin {
 			wp_die( esc_html__( 'You do not have permission to edit galleries.', 'axom-ai-garima-gallery' ) );
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only gallery ID for loading the edit screen.
 		$gallery_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
 		$defaults   = Axom_Garima_Settings::get_all();
 		$gallery    = $gallery_id ? Axom_Garima_DB::get_gallery( $gallery_id ) : null;

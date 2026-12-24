@@ -2,13 +2,13 @@
 Contributors: samarjitkashyps
 Tags: image gallery, photo gallery, masonry gallery, slider gallery, lightbox
 Requires at least: 5.8
-Tested up to: 6.7
+Tested up to: 7.2
 Stable tag: 1.1.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Responsive WordPress image gallery plugin with Grid, Masonry & Slider layouts, built-in Lightbox, custom database tables, Classic Editor & Gutenberg support.
+Responsive WordPress gallery plugin with Grid, Masonry & Slider layouts, Lightbox, custom DB tables, Classic Editor & Gutenberg support.
 
 == Description ==
 

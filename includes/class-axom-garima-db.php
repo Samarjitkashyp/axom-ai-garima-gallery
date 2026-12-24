@@ -404,7 +404,9 @@ class Axom_Garima_DB {
 			return false;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete( self::items_table(), array( 'gallery_id' => $gallery_id ), array( '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$deleted = $wpdb->delete( self::galleries_table(), array( 'id' => $gallery_id ), array( '%d' ) );
 
 		return false !== $deleted;
