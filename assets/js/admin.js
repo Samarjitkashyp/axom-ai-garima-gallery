@@ -148,6 +148,14 @@
 			activeEditCard = null;
 		});
 
+		// Locked Pro Feature Modal trigger.
+		$(document).on('click', '.axom-pro-trigger', function (e) {
+			e.preventDefault();
+			var featureName = $(this).attr('data-feature') || 'This feature';
+			$('#axom-pro-feature-name').text(featureName);
+			$('#axom-pro-modal').fadeIn(150);
+		});
+
 		// Save gallery via AJAX.
 		$('#axom-garima-builder-form').on('submit', function (e) {
 			e.preventDefault();

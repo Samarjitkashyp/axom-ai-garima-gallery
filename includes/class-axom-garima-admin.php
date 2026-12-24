@@ -26,6 +26,16 @@ class Axom_Garima_Admin {
 		// Classic Editor button + modal.
 		add_action( 'media_buttons', array( __CLASS__, 'add_classic_editor_button' ), 15 );
 		add_action( 'admin_footer', array( __CLASS__, 'render_classic_editor_modal' ) );
+		add_action( 'admin_footer', array( __CLASS__, 'render_pro_modal' ) );
+	}
+
+	/**
+	 * Render Pro lock badge HTML.
+	 *
+	 * @return string
+	 */
+	public static function pro_badge() {
+		return '<span class="axom-pro-badge"><span class="dashicons dashicons-lock"></span>' . esc_html__( 'PRO', 'axom-ai-garima-gallery' ) . '</span>';
 	}
 
 	/**
@@ -143,6 +153,9 @@ class Axom_Garima_Admin {
 					<p class="axom-subtitle"><?php esc_html_e( 'Create and manage responsive image galleries for Classic Editor, Gutenberg, and shortcodes.', 'axom-ai-garima-gallery' ); ?></p>
 				</div>
 				<div class="axom-header-actions">
+					<button type="button" class="button axom-btn-ghost axom-pro-btn axom-pro-trigger" data-feature="<?php esc_attr_e( 'JSON Import / Export', 'axom-ai-garima-gallery' ); ?>">
+						<span class="dashicons dashicons-lock"></span> <?php esc_html_e( 'Import / Export', 'axom-ai-garima-gallery' ); ?>
+					</button>
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=axom-garima-gallery-settings' ) ); ?>" class="button axom-btn-ghost">
 						<span class="dashicons dashicons-admin-generic"></span> <?php esc_html_e( 'Settings', 'axom-ai-garima-gallery' ); ?>
 					</a>
@@ -274,6 +287,9 @@ class Axom_Garima_Admin {
 					</td>
 					<td style="text-align:right;">
 						<div class="axom-row-actions">
+							<button type="button" class="button button-small axom-pro-btn axom-pro-trigger" data-feature="<?php esc_attr_e( 'Duplicate Gallery', 'axom-ai-garima-gallery' ); ?>" title="<?php esc_attr_e( 'Pro Feature', 'axom-ai-garima-gallery' ); ?>">
+								<span class="dashicons dashicons-lock"></span> <?php esc_html_e( 'Clone', 'axom-ai-garima-gallery' ); ?>
+							</button>
 							<a href="<?php echo esc_url( $edit_url ); ?>" class="button button-small axom-btn-ghost"><?php esc_html_e( 'Edit', 'axom-ai-garima-gallery' ); ?></a>
 							<?php if ( current_user_can( 'delete_posts' ) ) : ?>
 								<button type="button" class="button button-small axom-btn-danger axom-delete-gallery" data-id="<?php echo esc_attr( $gallery->id ); ?>">
@@ -437,6 +453,12 @@ class Axom_Garima_Admin {
 							<div class="axom-toolbar-actions">
 								<button type="button" id="axom-add-images-btn" class="button button-primary axom-btn-primary">
 									<span class="dashicons dashicons-plus-alt2"></span> <?php esc_html_e( 'Add Images', 'axom-ai-garima-gallery' ); ?>
+								</button>
+								<button type="button" class="button axom-pro-btn axom-pro-trigger" data-feature="<?php esc_attr_e( 'Video Gallery (YouTube / Vimeo / MP4)', 'axom-ai-garima-gallery' ); ?>">
+									<span class="dashicons dashicons-lock"></span> <?php esc_html_e( 'Add Video', 'axom-ai-garima-gallery' ); ?>
+								</button>
+								<button type="button" class="button axom-pro-btn axom-pro-trigger" data-feature="<?php esc_attr_e( 'SEO Alt-Text Checker', 'axom-ai-garima-gallery' ); ?>">
+									<span class="dashicons dashicons-lock"></span> <?php esc_html_e( 'SEO Check', 'axom-ai-garima-gallery' ); ?>
 								</button>
 								<button type="button" id="axom-clear-images-btn" class="button axom-btn-ghost">
 									<?php esc_html_e( 'Clear All', 'axom-ai-garima-gallery' ); ?>
@@ -614,6 +636,60 @@ class Axom_Garima_Admin {
 								</label>
 							</div>
 						</div>
+
+						<!-- Locked Pro Features Preview -->
+						<div class="axom-pro-divider">
+							<span><?php esc_html_e( 'Pro Display & Enhancement Options', 'axom-ai-garima-gallery' ); ?></span>
+						</div>
+
+						<div class="axom-display-section axom-controls-row" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+							<div class="axom-sidebar-field axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Custom Image Aspect Ratio', 'axom-ai-garima-gallery' ); ?>">
+								<label><?php esc_html_e( 'Aspect Ratio', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+								<select class="axom-input" disabled>
+									<option><?php esc_html_e( 'Original', 'axom-ai-garima-gallery' ); ?></option>
+								</select>
+							</div>
+							<div class="axom-sidebar-field axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Custom Border Radius', 'axom-ai-garima-gallery' ); ?>">
+								<label><?php esc_html_e( 'Border Radius (px)', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+								<input type="number" value="8" class="axom-input" disabled />
+							</div>
+							<div class="axom-sidebar-field axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Hover Overlay Icon', 'axom-ai-garima-gallery' ); ?>">
+								<label><?php esc_html_e( 'Hover Overlay Icon', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+								<select class="axom-input" disabled>
+									<option><?php esc_html_e( 'Zoom Icon', 'axom-ai-garima-gallery' ); ?></option>
+								</select>
+							</div>
+							<div class="axom-sidebar-field axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Slider Autoplay & Speed', 'axom-ai-garima-gallery' ); ?>">
+								<label><?php esc_html_e( 'Slider Autoplay', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
+								<select class="axom-input" disabled>
+									<option><?php esc_html_e( '3000ms + Dots', 'axom-ai-garima-gallery' ); ?></option>
+								</select>
+							</div>
+						</div>
+
+						<div class="axom-toggles-grid" style="border-top:none;padding-top:0;">
+							<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Category / Album Filter Tabs', 'axom-ai-garima-gallery' ); ?>">
+								<div>
+									<span class="axom-toggle-label"><?php esc_html_e( 'Filter Tabs', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+									<small class="axom-toggle-desc"><?php esc_html_e( 'Show category filter tabs above gallery', 'axom-ai-garima-gallery' ); ?></small>
+								</div>
+								<label class="axom-switch">
+									<input type="checkbox" disabled />
+									<span class="axom-slider-pill"></span>
+								</label>
+							</div>
+
+							<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'AJAX Load More Pagination', 'axom-ai-garima-gallery' ); ?>">
+								<div>
+									<span class="axom-toggle-label"><?php esc_html_e( 'Load More Pagination', 'axom-ai-garima-gallery' ); ?> <?php echo self::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+									<small class="axom-toggle-desc"><?php esc_html_e( 'Paginate large galleries with Load More button', 'axom-ai-garima-gallery' ); ?></small>
+								</div>
+								<label class="axom-switch">
+									<input type="checkbox" disabled />
+									<span class="axom-slider-pill"></span>
+								</label>
+							</div>
+						</div>
 					</div>
 
 					<!-- Full-Width Publish & Shortcode Bar -->
@@ -778,6 +854,38 @@ class Axom_Garima_Admin {
 					<?php if ( ! empty( $galleries ) ) : ?>
 						<button type="button" id="axom-classic-insert-confirm" class="button button-primary"><?php esc_html_e( 'Insert Gallery', 'axom-ai-garima-gallery' ); ?></button>
 					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render Pro Feature Lock modal in admin footer.
+	 */
+	public static function render_pro_modal() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || false === strpos( $screen->id, 'axom-garima-gallery' ) ) {
+			return;
+		}
+		?>
+		<div id="axom-pro-modal" class="axom-modal" style="display:none;">
+			<div class="axom-modal-content" style="max-width:440px;text-align:center;">
+				<div class="axom-modal-header">
+					<h3><?php esc_html_e( 'Pro Feature', 'axom-ai-garima-gallery' ); ?></h3>
+					<button type="button" class="axom-modal-close">&times;</button>
+				</div>
+				<div class="axom-modal-body" style="padding:28px 24px;">
+					<div class="axom-pro-modal-icon">
+						<span class="dashicons dashicons-lock"></span>
+					</div>
+					<h3 id="axom-pro-feature-name" style="margin:0 0 8px;font-size:17px;color:#0f172a;"></h3>
+					<p style="margin:0;color:#64748b;font-size:13.5px;line-height:1.5;">
+						<?php esc_html_e( 'This feature is available in Axom AI Garima Gallery Pro. Upgrade to unlock video galleries, filter tabs, zoom/download lightbox, watermarks, and more.', 'axom-ai-garima-gallery' ); ?>
+					</p>
+				</div>
+				<div class="axom-modal-footer" style="justify-content:center;">
+					<button type="button" class="button axom-btn-ghost axom-modal-close"><?php esc_html_e( 'Close', 'axom-ai-garima-gallery' ); ?></button>
 				</div>
 			</div>
 		</div>

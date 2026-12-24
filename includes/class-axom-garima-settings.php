@@ -220,6 +220,56 @@ class Axom_Garima_Settings {
 							</label>
 						</div>
 					</div>
+
+					<div class="axom-pro-divider">
+						<span><?php esc_html_e( 'Pro Lightbox & Protection Features', 'axom-ai-garima-gallery' ); ?></span>
+					</div>
+
+					<div class="axom-toggles-grid axom-settings-toggles">
+						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Lightbox Zoom & Fullscreen', 'axom-ai-garima-gallery' ); ?>">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Zoom & Fullscreen', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Add zoom in/out and fullscreen buttons in lightbox', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" disabled />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+
+						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Lightbox Download & Thumbnails', 'axom-ai-garima-gallery' ); ?>">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Download & Thumbnail Strip', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Show image download button & bottom thumbnails', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" disabled />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+
+						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Mobile Touch Swipe', 'axom-ai-garima-gallery' ); ?>">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Mobile Touch Swipe', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Swipe left/right gestures on mobile lightbox', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" disabled />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+
+						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" data-feature="<?php esc_attr_e( 'Right-Click & Watermark Protection', 'axom-ai-garima-gallery' ); ?>">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Right-Click & Watermark', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Protect gallery photos from right-click saving', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" disabled />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+					</div>
 				</div>
 
 				<!-- Card 3: Custom CSS & Database -->
@@ -251,6 +301,17 @@ class Axom_Garima_Settings {
 							</div>
 							<label class="axom-switch">
 								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[delete_data_on_uninstall]" value="1" <?php checked( $settings['delete_data_on_uninstall'], 1 ); ?> />
+								<span class="axom-slider-pill"></span>
+							</label>
+						</div>
+
+						<div class="axom-toggle-box axom-pro-locked axom-pro-trigger" style="margin-top:12px;" data-feature="<?php esc_attr_e( 'Dedicated Elementor Widget', 'axom-ai-garima-gallery' ); ?>">
+							<div>
+								<span class="axom-toggle-label"><?php esc_html_e( 'Elementor Widget Integration', 'axom-ai-garima-gallery' ); ?> <?php echo Axom_Garima_Admin::pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<small class="axom-toggle-desc"><?php esc_html_e( 'Drag-and-drop Garima Gallery widget inside Elementor Page Builder', 'axom-ai-garima-gallery' ); ?></small>
+							</div>
+							<label class="axom-switch">
+								<input type="checkbox" disabled />
 								<span class="axom-slider-pill"></span>
 							</label>
 						</div>

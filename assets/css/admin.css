@@ -1959,3 +1959,108 @@ select.axom-input option {
 	gap: 8px;
 	background: #f6f7f7;
 }
+
+
+/* Pro / Locked Feature Styling */
+.axom-pro-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	background: #f1f5f9;
+	color: #475569;
+	border: 1px solid #cbd5e1;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	padding: 1px 6px;
+	border-radius: 4px;
+	text-transform: uppercase;
+	vertical-align: middle;
+	margin-left: 5px;
+}
+
+.axom-pro-badge .dashicons {
+	font-size: 11px;
+	width: 11px;
+	height: 11px;
+	line-height: 11px;
+	color: #64748b;
+}
+
+.axom-pro-locked {
+	opacity: 0.62;
+	cursor: pointer;
+	position: relative;
+	transition: opacity 0.15s ease;
+}
+
+.axom-pro-locked:hover {
+	opacity: 0.85;
+}
+
+.axom-pro-locked input,
+.axom-pro-locked select,
+.axom-pro-locked .axom-dropdown,
+.axom-pro-locked .axom-switch {
+	pointer-events: none;
+}
+
+.axom-pro-btn {
+	background: #f8fafc !important;
+	border: 1px dashed #cbd5e1 !important;
+	color: #64748b !important;
+	opacity: 0.85;
+	display: inline-flex !important;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+}
+
+.axom-pro-btn:hover {
+	background: #f1f5f9 !important;
+	border-color: #94a3b8 !important;
+	color: #334155 !important;
+}
+
+.axom-pro-btn .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+}
+
+.axom-pro-divider {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 18px 0 14px;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: #64748b;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.axom-pro-divider::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: #e2e8f0;
+}
+
+.axom-pro-modal-icon {
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	background: #eff6ff;
+	color: #1d4ed8;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 12px;
+}
+
+.axom-pro-modal-icon .dashicons {
+	font-size: 24px;
+	width: 24px;
+	height: 24px;
+}
