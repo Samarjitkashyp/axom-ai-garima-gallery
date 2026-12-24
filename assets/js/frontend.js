@@ -100,7 +100,7 @@
 			});
 		});
 
-		// Slider navigation
+		// Slider navigation with infinite loop wrap-around
 		document.querySelectorAll('.axom-layout-slider').forEach(function (slider) {
 			var track = slider.querySelector('.axom-slider-track');
 			var prev = slider.querySelector('.axom-slider-prev');
@@ -109,11 +109,29 @@
 				return;
 			}
 
+			function getStep() {
+				var firstItem = track.querySelector('.axom-garima-item');
+				if (firstItem) {
+					var gap = parseFloat(window.getComputedStyle(track).columnGap || window.getComputedStyle(track).gap) || 16;
+					return firstItem.getBoundingClientRect().width + gap;
+				}
+				return track.clientWidth * 0.8;
+			}
+
 			prev.addEventListener('click', function () {
-				track.scrollBy({ left: -track.clientWidth * 0.8, behavior: 'smooth' });
+				if (track.scrollLeft <= 5) {
+					track.scrollTo({ left: track.scrollWidth - track.clientWidth, behavior: 'smooth' });
+				} else {
+					track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+				}
 			});
+
 			next.addEventListener('click', function () {
-				track.scrollBy({ left: track.clientWidth * 0.8, behavior: 'smooth' });
+				if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 5) {
+					track.scrollTo({ left: 0, behavior: 'smooth' });
+				} else {
+					track.scrollBy({ left: getStep(), behavior: 'smooth' });
+				}
 			});
 		});
 	}
