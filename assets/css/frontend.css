@@ -52,6 +52,10 @@
 /* Slider Layout */
 .axom-layout-slider {
 	overflow: hidden;
+	width: var(--axom-slider-width, 100%);
+	max-width: 100%;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 .axom-slider-track {
@@ -135,9 +139,14 @@
 	transition: transform 0.35s ease, opacity 0.35s ease;
 }
 
-.axom-layout-grid .axom-garima-item img,
-.axom-layout-slider .axom-garima-item img {
+.axom-layout-grid .axom-garima-item img {
 	aspect-ratio: 4 / 3;
+}
+
+.axom-layout-slider .axom-garima-item img {
+	height: var(--axom-slider-height, 420px);
+	width: 100%;
+	object-fit: cover;
 }
 
 /* Hover Effects */

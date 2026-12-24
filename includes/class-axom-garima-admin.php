@@ -280,6 +280,12 @@ class Axom_Garima_Admin {
 		$enable_lightbox = $gallery ? $gallery->enable_lightbox : $defaults['enable_lightbox'];
 		$show_caption    = $gallery ? $gallery->show_caption : 1;
 		$hover_effect    = $gallery ? $gallery->hover_effect : 'zoom';
+		$extra_settings  = ( $gallery && ! empty( $gallery->settings ) ) ? json_decode( $gallery->settings, true ) : array();
+		if ( ! is_array( $extra_settings ) ) {
+			$extra_settings = array();
+		}
+		$slider_width    = ! empty( $extra_settings['slider_width'] ) ? $extra_settings['slider_width'] : '100%';
+		$slider_height   = ! empty( $extra_settings['slider_height'] ) ? $extra_settings['slider_height'] : '420px';
 
 		$image_sizes   = get_intermediate_image_sizes();
 		$image_sizes[] = 'full';
@@ -437,6 +443,20 @@ class Axom_Garima_Admin {
 									<option value="fade" <?php selected( $hover_effect, 'fade' ); ?>><?php esc_html_e( 'Soft Fade', 'axom-ai-garima-gallery' ); ?></option>
 									<option value="none" <?php selected( $hover_effect, 'none' ); ?>><?php esc_html_e( 'None', 'axom-ai-garima-gallery' ); ?></option>
 								</select>
+							</div>
+						</div>
+
+						<!-- Slider-Only Dimensions (Visible when Slider is selected) -->
+						<div class="axom-display-section axom-slider-options" <?php echo ( 'slider' !== $layout ) ? 'style="display:none;"' : ''; ?>>
+							<div class="axom-sidebar-row" style="grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 480px;">
+								<div class="axom-sidebar-field">
+									<label for="axom-slider-width"><?php esc_html_e( 'Slider Width', 'axom-ai-garima-gallery' ); ?></label>
+									<input type="text" id="axom-slider-width" name="slider_width" value="<?php echo esc_attr( $slider_width ); ?>" placeholder="100%" class="axom-input" />
+								</div>
+								<div class="axom-sidebar-field">
+									<label for="axom-slider-height"><?php esc_html_e( 'Slider Height', 'axom-ai-garima-gallery' ); ?></label>
+									<input type="text" id="axom-slider-height" name="slider_height" value="<?php echo esc_attr( $slider_height ); ?>" placeholder="420px" class="axom-input" />
+								</div>
 							</div>
 						</div>
 

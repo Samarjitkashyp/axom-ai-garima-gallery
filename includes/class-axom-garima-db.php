@@ -205,6 +205,19 @@ class Axom_Garima_DB {
 		$allowed_layouts = array( 'grid', 'masonry', 'slider' );
 		$allowed_effects = array( 'none', 'zoom', 'fade', 'lift' );
 
+		$extra_settings = array(
+			'slider_width'  => '100%',
+			'slider_height' => '420px',
+		);
+		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
+			if ( ! empty( $data['settings']['slider_width'] ) ) {
+				$extra_settings['slider_width'] = sanitize_text_field( $data['settings']['slider_width'] );
+			}
+			if ( ! empty( $data['settings']['slider_height'] ) ) {
+				$extra_settings['slider_height'] = sanitize_text_field( $data['settings']['slider_height'] );
+			}
+		}
+
 		$record = array(
 			'title'           => isset( $data['title'] ) ? sanitize_text_field( $data['title'] ) : __( 'Untitled Gallery', 'axom-ai-garima-gallery' ),
 			'layout'          => ( isset( $data['layout'] ) && in_array( $data['layout'], $allowed_layouts, true ) ) ? $data['layout'] : 'grid',
@@ -216,7 +229,7 @@ class Axom_Garima_DB {
 			'enable_lightbox' => ! empty( $data['enable_lightbox'] ) ? 1 : 0,
 			'show_caption'    => ! empty( $data['show_caption'] ) ? 1 : 0,
 			'hover_effect'    => ( isset( $data['hover_effect'] ) && in_array( $data['hover_effect'], $allowed_effects, true ) ) ? $data['hover_effect'] : 'zoom',
-			'settings'        => isset( $data['settings'] ) ? wp_json_encode( $data['settings'] ) : '{}',
+			'settings'        => wp_json_encode( $extra_settings ),
 			'updated_at'      => $now,
 		);
 

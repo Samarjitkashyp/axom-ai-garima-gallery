@@ -178,7 +178,11 @@
 				image_size: $('#axom-image-size').val(),
 				hover_effect: $('#axom-hover-effect').val(),
 				enable_lightbox: $('input[name="enable_lightbox"]').is(':checked') ? 1 : 0,
-				show_caption: $('input[name="show_caption"]').is(':checked') ? 1 : 0
+				show_caption: $('input[name="show_caption"]').is(':checked') ? 1 : 0,
+				settings: {
+					slider_width: $('#axom-slider-width').val() || '100%',
+					slider_height: $('#axom-slider-height').val() || '420px'
+				}
 			};
 
 			$.post(AxomGarimaAdmin.ajaxUrl, {
@@ -259,6 +263,11 @@
 			$('.axom-layout-opt').removeClass('is-active');
 			$(this).addClass('is-active');
 			$('#axom-layout').val(layout);
+			if (layout === 'slider') {
+				$('.axom-slider-options').slideDown(150);
+			} else {
+				$('.axom-slider-options').slideUp(150);
+			}
 		});
 
 		// Enhance select.axom-input into sleek custom dropdowns.

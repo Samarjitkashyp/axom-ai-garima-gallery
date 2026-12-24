@@ -92,14 +92,29 @@ class Axom_Garima_Shortcode {
 		$layout      = esc_attr( $gallery->layout );
 		$effect      = esc_attr( $gallery->hover_effect );
 		$is_lightbox = ! empty( $gallery->enable_lightbox );
-		$show_cap    = ! empty( $gallery->show_caption );
+		$show_cap    = ! empty( $gallery->show_caption ) && ( 'slider' !== $gallery->layout );
+
+		$extra_settings = ! empty( $gallery->settings ) ? json_decode( $gallery->settings, true ) : array();
+		if ( ! is_array( $extra_settings ) ) {
+			$extra_settings = array();
+		}
+		$slider_width  = ! empty( $extra_settings['slider_width'] ) ? trim( $extra_settings['slider_width'] ) : '100%';
+		$slider_height = ! empty( $extra_settings['slider_height'] ) ? trim( $extra_settings['slider_height'] ) : '420px';
+		if ( is_numeric( $slider_width ) ) {
+			$slider_width .= 'px';
+		}
+		if ( is_numeric( $slider_height ) ) {
+			$slider_height .= 'px';
+		}
 
 		$inline_vars = sprintf(
-			'--axom-cols-desktop:%d;--axom-cols-tablet:%d;--axom-cols-mobile:%d;--axom-gap:%dpx;',
+			'--axom-cols-desktop:%d;--axom-cols-tablet:%d;--axom-cols-mobile:%d;--axom-gap:%dpx;--axom-slider-width:%s;--axom-slider-height:%s;',
 			absint( $gallery->columns_desktop ),
 			absint( $gallery->columns_tablet ),
 			absint( $gallery->columns_mobile ),
-			absint( $gallery->gap )
+			absint( $gallery->gap ),
+			esc_attr( $slider_width ),
+			esc_attr( $slider_height )
 		);
 
 		ob_start();
